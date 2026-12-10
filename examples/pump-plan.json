@@ -1,0 +1,15 @@
+{
+  "input": {
+    "topic": "How a hand pump moves water",
+    "audience": "middle-school learners",
+    "duration_seconds": 30,
+    "language": "English",
+    "claims": ["Replace with source-checked claims before using this plan."]
+  },
+  "geometry_convention": {
+    "world_axes": "right-handed XYZ; Y is up",
+    "transform_order": "scale, active X then Y then Z Euler rotation, translate",
+    "camera": "perspective; normalized screen coordinates use top-left origin"
+  },
+  "note": "The example claim is a placeholder and must not be treated as fact."
+}

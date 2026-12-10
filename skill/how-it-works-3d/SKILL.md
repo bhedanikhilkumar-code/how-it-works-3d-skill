@@ -1,0 +1,93 @@
+---
+name: how-it-works-3d
+description: Plans accurate, engaging short 3D explainers with a clear question, visible mechanism, source-grounded claims, and usable geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos.
+---
+
+# How It Works 3D
+
+Make the viewer understand one real mechanism—not just watch attractive motion. This is an original, creator-neutral workflow. It borrows broad storytelling lessons from popular explainers, never another creator’s scripts, branding, character, catchphrases, exact designs, or signature edits. No format can guarantee virality.
+
+## 1. Find the teachable question
+
+- Reduce the topic to one question a curious viewer can answer after watching.
+- Prefer a specific puzzle, counterintuitive result, or visible cause-and-effect over a sweeping promise.
+- Write a one-sentence answer before drafting. If it cannot be stated accurately, research the mechanism first.
+- Give the opening a truthful curiosity gap. Avoid fake danger, certainty, “secret” claims, or a hook that promises a different answer from the video.
+
+## 2. Build a source ledger before scripting
+
+Break the explanation into atomic claims. For each one, record a stable ID, the claim in plain language, its source URL and publication date, and what the source actually supports. Prefer primary sources, textbooks, standards, peer-reviewed research, and authoritative public agencies appropriate to the topic. Use a second independent reliable source for consequential, disputed, or health-related claims.
+
+- Distinguish measured fact, accepted model, simplification, estimate, and open question.
+- Keep numbers, units, reference frames, and conditions attached to the claim they qualify.
+- A 3D render is an illustration, not evidence. Do not turn a hypothetical, not-to-scale diagram, or dramatic simulation into a real event or measurement.
+- If credible sources disagree, show the uncertainty or choose a narrower claim; do not hide it in narration or tiny text.
+- For medicine and biology, avoid diagnosis, treatment advice, and alarmist causal claims. For crime, use non-graphic, respectful framing; never exploit victims or reproduce private details. A sensational topic is not a license for sensational treatment.
+- If sources are unavailable, label the gap and ask for them only when it changes accuracy.
+
+## 3. Turn the mechanism into a model
+
+Make a small mechanism map before choosing camera moves:
+
+1. **Entities:** the parts that matter, with names and units.
+2. **State:** what can change (position, speed, pressure, charge, temperature, information, etc.).
+3. **Interactions:** the force, transfer, constraint, or rule that causes the change.
+4. **Sequence:** what happens first, next, and as a result; keep time order honest.
+5. **Scale and frame:** what is enlarged, slowed down, cropped, or not to scale.
+6. **Evidence check:** the observation, equation, or source that supports the visual claim.
+
+Choose mathematics only when it explains something. Preserve supplied equations exactly, show variables and units, and state assumptions. For motion, define coordinates and camera direction; use consistent axis colours and label the axes. For vectors, distinguish direction from magnitude. For rotations, state the pivot and order. For perspective, ensure apparent size changes do not masquerade as physical growth. When a simplification changes what the viewer could conclude, label it.
+
+The optional MCP server can help with beat timing, Euler transforms, and camera projection. It does not check sources, validate scientific claims, render a movie, or replace judgement.
+
+## 4. Plan a compact story, not a montage
+
+Fit pacing to the subject and audience; do not force every story into a fixed runtime. A useful default sequence is:
+
+- **Hook:** a true, concrete question or surprising observation.
+- **Model:** name the system and reveal only the parts needed to follow it.
+- **Mechanism:** show causal steps in order; spend most time here.
+- **Check:** use one comparison, cross-section, measurement, or calculation that makes the explanation testable.
+- **Payoff:** answer the opening question and leave one memorable takeaway.
+
+Make each shot earn its time. Cut on a meaningful state change or reveal, not merely to chase a high cuts-per-minute number. Keep narration to one idea per sentence, and align words with the relevant part moving on screen. Short videos still need enough time for labels and diagrams to be read.
+
+## 5. Make the 3D view do explanatory work
+
+Choose the simplest view that makes the relationship understandable: a cutaway for hidden structure, an exploded view for components, a tracked particle for flow, a split screen for comparison, or a diagram for a pure abstraction. Use a single focal action, clear silhouette, purposeful camera path, and enough negative space for labels.
+
+- Keep a stable colour key: one role per colour, high contrast, and a second cue (label, shape, line style) so colour is never the only distinction.
+- Attach each arrow and label to the right part. Differentiate material, energy, force, signal, and hypothetical paths.
+- Keep physical scale when it matters; otherwise mark “not to scale.” Show a reference object or scale bar if size is part of the claim.
+- Use motion to reveal causality, not as decoration. Pause on the result long enough to understand it.
+- Design for portrait viewing when the destination is a Short/Reel; protect the subject and essential text from interface overlays and safe-area crops.
+- Use captions, readable type, and contrast. Avoid relying on colour or audio alone.
+- Inspect generated text and geometry. Correct mislabeled, impossible, or ambiguous details before delivery; use clean plates and typeset verified labels if the generator cannot spell them.
+
+## 6. Write a storyboard that can be built
+
+For every beat, specify: time range, narration, on-screen text, camera/view, 3D action, claim IDs, and the visual test that would reveal an error. Name source-ledger IDs next to factual beats. Keep on-screen copy short; put fuller qualifications in narration or captions, not unreadable fine print.
+
+Review:
+
+- Does each shot support the narration at that exact moment?
+- Can a viewer trace cause to effect without guessing?
+- Are axes, direction, scale, perspective, units, and timing consistent?
+- Do labels, callouts, and arrows point to the intended object?
+- Is uncertainty, idealisation, time compression, or a not-to-scale element visible?
+- Does the final beat answer the opening question without overstating what sources show?
+
+## 7. Learn from audience patterns without copying anyone
+
+Popular explainers commonly make a question legible early, keep one mechanism in focus, use concrete visual change, and deliver a clear payoff. These are hypotheses to test—not a secret formula or proof of why a particular video became popular. Compare retention and comprehension with your own audience when available. Do not inflate views, engagement, or watch time. Never promise a viral result.
+
+## Output checklist
+
+Before handing off a script, storyboard, scene plan, or rendered clip, include:
+
+- the one-sentence answer and intended audience;
+- the claim ledger and sources (or a clear note about missing verification);
+- the chosen mathematical/physical model, assumptions, units, and coordinate convention where relevant;
+- the timed storyboard with claim IDs and buildable camera/animation notes;
+- a factual, visual, accessibility, and ethical review;
+- a clear label for simulated, simplified, hypothetical, or not-to-scale imagery.
