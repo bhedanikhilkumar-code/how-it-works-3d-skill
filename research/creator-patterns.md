@@ -47,3 +47,9 @@ A transcript was also reviewed for Zack D. Films’ popular short [“What Exact
 - External comparison short: [Zack D. Films, “What Exactly Is An Egg Yolk?”](https://www.youtube.com/shorts/mgKAqIYWzpE).
 
 This is a dated research note. Refresh view counts and channel rankings before making a claim about current popularity.
+
+## Follow-up visual spot-checks (2026-12-11)
+
+A second browser pass rechecked the bulletproof-jacket Short near 0:21 and 0:41. The sampled frames show a projectile approaching a layered barrier, followed by a close view of distinct fabric/panel layers; they support the broad observation that a visible object and cutaway can make a mechanism easier to follow. These remain sampled frames, not a full shot-by-shot or audio review.
+
+The brain-amoeba Short also played in the public browser view (duration read 57.481 seconds); frames near 0:20 and 0:40 were sampled. The later view shows a large 3D brain image with animated-looking particles and a symptoms list. This describes only what appeared on screen; no symptom or medical claim is validated by this visual review. The earlier run’s low-resolution storyboard evidence remains unusable for reliable detailed motion analysis on the other videos.
