@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "how-it-works-3d": {
+    "professor-of-how-skill": {
       "command": "uv",
-      "args": ["--directory", "/ABSOLUTE/PATH/how-it-works-3d-skill/mcp_server", "run", "how-it-works-3d-mcp"]
+      "args": ["--directory", "/ABSOLUTE/PATH/professor-of-how-skill/mcp_server", "run", "professor-of-how-skill-mcp"]
     }
   }
 }

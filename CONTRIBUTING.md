@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make short 3D explainers clearer, more accurate, and easier to build. Contributions can improve the skill, MCP utilities, examples, tests, or documentation.
+Thanks for helping make short 3D explainers clearer, more accurate, and easier to build. This project is the Professor Of How Skill — a creator-neutral skill inspired by the pattern study of Professor Of How's short 3D explainers (see `research/creator-patterns.md`). Contributions can improve the skill, MCP utilities, examples, tests, or documentation.
 
 ## Before you start
 

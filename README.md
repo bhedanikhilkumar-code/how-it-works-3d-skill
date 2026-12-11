@@ -1,14 +1,14 @@
-# How It Works 3D
+# Professor Of How Skill
 
-An open, agent-usable skill for turning a well-sourced “how does it work?” question into a short, buildable 3D explainer. It combines claim-first research, a clear cause-and-effect story, practical 3D maths, and a review checklist for the storyboard or render.
+An open, agent-usable skill for turning a well-sourced “how does it work?” question into a short, buildable 3D explainer. It is inspired by the study of Professor Of How’s short 3D explainer patterns — ten of the channel’s most-watched Shorts were watched repeatedly in the research note — and it turns their broad clarity lessons into a creator-neutral, buildable workflow: claim-first research, a clear cause-and-effect story, practical 3D maths, and a review checklist for the storyboard or render.
 
-This is an original, creator-neutral toolkit—not a copy of any channel. It borrows broad lessons about clarity and payoff, not another creator’s branding, character, scripts, catchphrases, or signature edits. No skill can guarantee viral reach.
+This is an original toolkit, not a copy of Professor Of How or any channel. It borrows broad clarity and payoff lessons only — never the channel’s branding, character, scripts, catchphrases, or signature edits. No skill can guarantee viral reach. Previously released as how-it-works-3d-skill (v1.0.0); the GitHub repository, skill name, and releases now use Professor Of How Skill.
 
 ## What’s included
 
-- `skill/how-it-works-3d/SKILL.md` — portable instructions for an AI agent.
+- `skill/professor-of-how-skill/SKILL.md` — portable instructions for an AI agent.
 - `mcp_server/` — optional local MCP tools for timed beat plans, 3D Euler transforms, and perspective projection.
-- `research/creator-patterns.md` — a dated, qualified review of ten high-view Professor Of How Shorts plus an external explainer reference.
+- `research/creator-patterns.md` — a dated, qualified repeated-viewing audit of ten high-view Professor Of How Shorts plus an external explainer reference.
 - `examples/` — sample inputs and outputs.
 - `scripts/install_skill.py` — installer for Claude Code and Google Antigravity.
 - `CONTRIBUTING.md` — setup, tests, and contribution guide.
@@ -17,13 +17,13 @@ The MCP server does not fetch sources, fact-check claims, create a video, or cal
 
 ## Install the skill
 
-Download `how-it-works-3d-skill-v1.0.0.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/how-it-works-3d-skill/releases/latest). Unzip it and place the `how-it-works-3d` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
+Download `professor-of-how-skill-v1.0.1.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/professor-of-how-skill/releases/latest). Unzip it and place the `professor-of-how-skill` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
 
 For a local clone:
 
 ```bash
-git clone https://github.com/bhedanikhilkumar-code/how-it-works-3d-skill.git
-cd how-it-works-3d-skill
+git clone https://github.com/bhedanikhilkumar-code/professor-of-how-skill.git
+cd professor-of-how-skill
 ```
 
 ### Claude Code
@@ -33,7 +33,7 @@ python3 scripts/install_skill.py --agent claude-code
 python3 scripts/install_skill.py --agent claude-code --scope project --project /path/to/project
 ```
 
-Global destination: `~/.claude/skills/how-it-works-3d/`; project scope: `.claude/skills/how-it-works-3d/`.
+Global destination: `~/.claude/skills/professor-of-how-skill/`; project scope: `.claude/skills/professor-of-how-skill/`.
 
 ### Google Antigravity
 
@@ -42,7 +42,7 @@ python3 scripts/install_skill.py --agent antigravity
 python3 scripts/install_skill.py --agent antigravity --scope project --project /path/to/workspace
 ```
 
-Global destination: `~/.gemini/antigravity/skills/how-it-works-3d/`; project scope: `.agents/skills/how-it-works-3d/`. Refresh the agent if it does not discover the skill.
+Global destination: `~/.gemini/antigravity/skills/professor-of-how-skill/`; project scope: `.agents/skills/professor-of-how-skill/`. Refresh the agent if it does not discover the skill.
 
 For another agent, install `SKILL.md` in its supported skill directory or attach it to the project; directory conventions differ.
 
@@ -59,7 +59,7 @@ uv run pytest -q
 Register the local stdio server with your MCP client. Example for Claude Code:
 
 ```bash
-claude mcp add --transport stdio how-it-works-3d -- uv --directory /ABSOLUTE/PATH/how-it-works-3d-skill/mcp_server run how-it-works-3d-mcp
+claude mcp add --transport stdio professor-of-how-skill -- uv --directory /ABSOLUTE/PATH/professor-of-how-skill/mcp_server run professor-of-how-skill-mcp
 ```
 
 Example MCP JSON:
@@ -67,9 +67,9 @@ Example MCP JSON:
 ```json
 {
   "mcpServers": {
-    "how-it-works-3d": {
+    "professor-of-how-skill": {
       "command": "uv",
-      "args": ["--directory", "/ABSOLUTE/PATH/how-it-works-3d-skill/mcp_server", "run", "how-it-works-3d-mcp"]
+      "args": ["--directory", "/ABSOLUTE/PATH/professor-of-how-skill/mcp_server", "run", "professor-of-how-skill-mcp"]
     }
   }
 }
@@ -89,7 +89,7 @@ See [`examples/`](examples/). The server uses local stdio, opens no network port
 
 ## Research note
 
-The initial review is dated 10 December 2026. It records tracker views as a snapshot, reads transcripts for the ten matched channel Shorts, and documents limits of visual review. It does not claim repeated full-motion viewing or that any one style choice caused popularity. See [`research/creator-patterns.md`](research/creator-patterns.md).
+The initial review is dated 10 December 2026, and a full repeated-viewing motion/audio audit of all ten Shorts was added 11 December 2026. It records tracker views as a dated snapshot, reads transcripts for the ten matched channel Shorts, and documents the limits of what could be observed per video. It does not claim that any one style choice caused popularity. See [`research/creator-patterns.md`](research/creator-patterns.md).
 
 ## Contributing
 

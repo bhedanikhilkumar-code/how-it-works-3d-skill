@@ -7,7 +7,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("how-it-works-3d")
+mcp = FastMCP("professor-of-how-skill")
 _BEATS = [
     ("hook", 0.10, "Open a truthful curiosity gap with one concrete question."),
     ("model", 0.15, "Name the system and reveal only the parts needed to follow it."),

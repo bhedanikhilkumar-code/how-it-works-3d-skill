@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Install How It Works 3D for Claude Code or Google Antigravity."""
+"""Install Professor Of How Skill for Claude Code or Google Antigravity."""
 from __future__ import annotations
 import argparse
 import shutil
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "skill" / "how-it-works-3d"
+SOURCE = ROOT / "skill" / "professor-of-how-skill"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -20,12 +20,12 @@ def main() -> int:
     else:
         project = args.project.expanduser().resolve()
         base = project / (".claude/skills" if args.agent == "claude-code" else ".agents/skills")
-    destination = base / "how-it-works-3d"
+    destination = base / "professor-of-how-skill"
     if not SOURCE.is_dir():
         parser.error(f"skill source not found: {SOURCE}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SOURCE, destination, dirs_exist_ok=True)
-    print(f"Installed How It Works 3D to {destination}")
+    print(f"Installed Professor Of How Skill to {destination}")
     print("Refresh or restart your agent if it does not discover the skill automatically.")
     return 0
 

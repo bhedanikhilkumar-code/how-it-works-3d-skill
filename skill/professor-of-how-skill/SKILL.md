@@ -1,11 +1,11 @@
 ---
-name: how-it-works-3d
-description: Plans accurate, engaging short 3D explainers with a clear question, visible mechanism, source-grounded claims, and usable geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos.
+name: professor-of-how-skill
+description: Plans accurate, engaging short 3D explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, visible 3D mechanism, source-grounded claims, hands-on geometry — with a clear question, visible mechanism, source-grounded claims, and usable geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos.
 ---
 
-# How It Works 3D
+# Professor Of How Skill
 
-Make the viewer understand one real mechanism—not just watch attractive motion. This is an original, creator-neutral workflow. It borrows broad storytelling lessons from popular explainers, never another creator’s scripts, branding, character, catchphrases, exact designs, or signature edits. No format can guarantee virality.
+Make the viewer understand one real mechanism—not just watch attractive motion. This is an original, creator-neutral workflow inspired by the pattern study of Professor Of How's short 3D explainers. It borrows broad storytelling lessons from popular explainers, never another creator’s scripts, branding, character, catchphrases, exact designs, or signature edits. No format can guarantee virality.
 
 ## 1. Find the teachable question
 
@@ -63,6 +63,16 @@ Choose the simplest view that makes the relationship understandable: a cutaway f
 - Design for portrait viewing when the destination is a Short/Reel; protect the subject and essential text from interface overlays and safe-area crops.
 - Use captions, readable type, and contrast. Avoid relying on colour or audio alone.
 - Inspect generated text and geometry. Correct mislabeled, impossible, or ambiguous details before delivery; use clean plates and typeset verified labels if the generator cannot spell them.
+
+### Patterns proven across the ten audited Shorts (11 Dec 2026)
+
+From the repeated-viewing audit of Professor Of How's ten most-watched Shorts (see `research/creator-patterns.md` for the dated, qualified evidence):
+
+- **Caption lockstep:** carry the sentence in captions synced to narration, and let on-screen labels carry only the key nouns (counts, part names, place names). Never make the caption the only place a correction or qualification lives — put qualifications in narration or visible sized text.
+- **Middle 60% is mechanism:** after a title card and a question, hold the mechanism (layer reveal, cutaway, transparent body, particle network, splitting cell) for the majority of the runtime; do not recycle hook imagery in the middle.
+- **Scale-context hard cuts:** jump between room → map → organ → cell with hard cuts rather than continuous zooms, and label each scale context so the jump never implies literal size.
+- **Illustration-masquerading risk:** big numbers, maps, and readouts look authoritative while remaining illustrations. Label them as illustrative and keep the source ledger beside them.
+- **Audio is not audited:** do not copy narration cadence, music beds, or SFX timing from any video until you have actually listened to it; treat audio claims as unverified by default.
 
 ## 6. Write a storyboard that can be built
 
