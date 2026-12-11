@@ -101,3 +101,89 @@ This pass re-watched all ten Shorts twice through the public YouTube Shorts page
 - **Audio:** the audit confirmed captions and an unmuted player, but the headed browser could not be used as a listening channel, so narration cadence, music beds, and SFX accents were not acoustically audited. Treat any audio-pattern claim as unverified until a listenable pass is done; do not copy cadence or SFX timing from this note.
 
 This section completes the repeated-viewing pass requested for ranks 1–10 with the stated gaps: Rank 6's element-level duration never loaded in this browser (carried from the earlier 56.201s spot-check), and audio pattern analysis remains unverified. Nothing here validates any video's factual claims.
+
+
+## Gap closure: Rank 6 duration + Shorts audio verification (2026-12-11)
+
+Two gaps declared in the section above were closed on 2026-12-11 by an independent run (yt-dlp 2026.12.06 + ffmpeg 5.1.9, audio-only opus streams in `/tmp/pofh_audit`, now removed). This section describes only what was measured; it does not validate any video's factual claims.
+
+### Rank 6 duration — closed
+
+"How Twins Are Born?" (https://www.youtube.com/shorts/3G73MiRTrtU), author Professor Of How. The browser element never reported metadata in prior runs, so duration was re-measured by four independent methods:
+
+| Method | Result |
+|---|---|
+| yt-dlp metadata | duration 56s, views 112,203,358 |
+| YouTube page JSON (`lengthSeconds`) | 56 / 57 |
+| Audio opus stream ffprobe | 56.25s |
+| Earlier spot-check (labelled carry) | 56.201s |
+
+All methods agree at ~56s. oEmbed/noembed returned title/author but no duration field, as before. The earlier carried value is therefore corroborated and replaced by yt-dlp + page JSON + audio-stream agreement.
+
+### Shorts audio verification — all 10 Shorts
+
+Audio-only streams were downloaded and measured with ffmpeg loudnorm, silencedetect, RMS and 3s-window volumedetect. Speech rate comes from the videos' own Hindi auto-captions (VTT), deduplicated so cumulative cue lines are counted once (headers excluded). Loudness is integrated LUFS. Silence was tested at -35, -40, -45 and -50 dB (0.2s minimum).
+
+| Rank | Audio duration | Speech rate | Integrated loudness | RMS / silence |
+|---|---:|---:|---|---|
+| 1 | 59.96s | 233.2 WPM (233 words) | -16.53 LUFS | RMS -19.19, 0 silences |
+| 2 | 59.19s | 227.1 WPM (224 words) | -18.13 LUFS | 0 silences |
+| 3 | 57.52s | 239.9 WPM (230 words) | -14.47 LUFS | 0 silences |
+| 4 | 59.77s | 219.8 WPM (219 words) | -21.22 LUFS | 1 start silence only (at -40 dB and below) |
+| 5 | 58.96s | 255.4 WPM (251 words) | -13.05 LUFS | 0 silences |
+| 6 | 56.25s | 245.3 WPM (230 words) | -16.90 LUFS | 0 silences |
+| 7 | 57.68s | 240.3 WPM (231 words) | -14.64 LUFS | 0 silences |
+| 8 | 56.66s | 264.7 WPM (250 words) | -14.74 LUFS | 0 silences |
+| 9 | 53.99s | 247.8 WPM (223 words) | -16.94 LUFS | 0 silences |
+| 10 | 53.23s | 263.8 WPM (234 words) | -16.90 LUFS | 0 silences |
+
+What this does and does not establish:
+
+- **Speech rate is fast and consistent:** 219.8–264.7 WPM across the ten, mean ~243 WPM. These are Hindi auto-caption token rates, not acoustic word-segmentation, but the range is tight enough to use as a drafting target (~240 WPM ± 25), not as a guarantee.
+- **Loudness varies noticeably:** -21.22 (R4) to -13.05 (R5) LUFS. The ten are not loudness-normalised to one target; normalising to about -16 LUFS with true-peak under -1 would already be closer to the channel's own median.
+- **No true silences:** silencedetect at -35 dB finds zero silences in all ten (silence only at -40 dB or below on R4's first fraction of a second). The 3-second window levels span just 2–3 dB per video (e.g. R1 -20.4 to -18.4), i.e. a continuous bed, not narration with pauses.
+- **Music/SFX presence is uncertain, not absent.** The evidence — zero silences at -35 dB, narrow 2–3 dB window range, and a low/high-pass RMS gap of ~13–18 dB (speech-dominant) — proves a continuous speech-dominant bed. It cannot separate a music bed from speech with the filters used, so this note does **not** claim presence or absence of background music or SFX. A listening pass or band-level spectral isolation would be needed for that claim and was not done. The skill keeps audio claims at the level of the numbers above.
+
+## Long-form audit: 10 most-viewed non-Shorts (2026-12-11)
+
+The companion study requested after the Shorts gaps: the ten most-viewed **long-form** videos on Professor Of How (@ProfessorOfHow), not Shorts. Channel listing was scraped with yt-dlp flat-playlist (119 videos on @ProfessorOfHow/videos, 2026-12-11); only one video under 180s exists in the listing (Gyanvapi, 1M views, not top-10 by views), so the /videos listing is effectively long-form. Views/durations below are the 2026-12-11 snapshot from that scrape (rounded to millions by the listing itself).
+
+| Long rank | Title (as listed) | Views (snapshot) | Duration | Official video |
+|---|---|---:|---|---|
+| 1 | How Grenade Works? 3D Animation 60fps (In Hindi) | 30,000,000 | 5:44 | [Watch](https://www.youtube.com/watch?v=LOseXT3rChI) |
+| 2 | Osama Bin Laden murder (3D Animation) | 28,000,000 | 33:56 | [Watch](https://www.youtube.com/watch?v=hseL_dR05PI) |
+| 3 | Rajiv Gandhi murder (3D Animation) | 26,000,000 | 22:05 | [Watch](https://www.youtube.com/watch?v=L7UT-KuUzdA) |
+| 4 | Indira Gandhi murder | 24,000,000 | 10:30 | [Watch](https://www.youtube.com/watch?v=_np1v6pr_74) |
+| 5 | Is Indian Prime Minister Safe? (3D Animation) | 20,000,000 | 5:00 | [Watch](https://www.youtube.com/watch?v=_wcK7uHBHiQ) |
+| 6 | How Coronavirus Kills? Medical 3D Animation (60FPS) | 16,000,000 | 12:44 | [Watch](https://www.youtube.com/watch?v=0G0vq3tVAKE) |
+| 7 | Mahatma Gandhi murder (3D Animation) | 12,000,000 | 15:37 | [Watch](https://www.youtube.com/watch?v=RtVgN3xLPkQ) |
+| 8 | Sidhu Moosewala murder (3D Animation) | 12,000,000 | 9:32 | [Watch](https://www.youtube.com/watch?v=OWyq2VvgeZk) |
+| 9 | Gulshan Kumar (T-Series) murder (3D Animation) | 11,000,000 | 11:31 | [Watch](https://www.youtube.com/watch?v=9DjGfSXKnpk) |
+| 10 | How Smoking Kills? (3D Animation) | 10,000,000 | 11:14 | [Watch](https://www.youtube.com/watch?v=oizxjApBviU) |
+
+Method, stated honestly: full linear rewatching of ~2.5 hours was not done (disk and time budget). Each long video was sampled by scrubbing to 3–8 timestamps spread across its runtime with screenshots: L1 at 5/30/60/100/150/200/260/310s, L2 at 15/180/500/1000/1500/1900s, L3 at 15/300/700/1100s, L4 at 15/250/500s, L5 at 15/120/220s, L6 at 15/300/600s, L7 at 15/300/600/900s, L8 at 15/200/400s, L9 at 15/250/500s, L10 at 15/300/500s. Hindi auto-captions were downloaded for L2–L10 (L1 has no Hindi auto-captions — yt-dlp reports "There are no subtitles for the requested languages" — so L1 has no transcript-level check). Caption text at sampled frames was read where visible (e.g. L4 "बेटे राजीव गांधी जो की बंगाल में होने वाले इलेक्शन", L8 "लगभग 6500 वोटों से वह आम आदमी पार्टी के विजय" / "Punjab polls: Popular singer Sidhu Moosewala loses from Mansa"). What follows describes **what the videos show**, not whether their claims are true; factual validation is excluded by design, as with the Shorts audit. One sample (L6 at 15s) landed on a sponsored ad segment (desert dunes, 1:47) — noted where relevant so it is not mistaken for channel content.
+
+### What each long video shows (sampled frames)
+
+- **L1 Grenade (5:44):** grey studio isolation, exploded/cutaway grenade, lever and pin shown separated, striker/spring macro, glowing fuse channel, isolated ring. Classic component-isolation 3D: one object, exploded into named parts.
+- **L2 Osama (33:55):** photo title card, purple-outline floorplan, white compound 3D model, cityscape model, wanted-poster prop, Hindi captions bottom, ProfessorOfHow top-left. Architecture built as a diorama model, not Dillon.
+- **L3 Rajiv Gandhi (22:04):** wood-panel office interior with blue mannequin figures, crowd of blue mannequins with a few coloured focal figures, split-screen war footage with orange tint, newspaper-reading interior. Crowd staging with a focal-colour system.
+- **L4 Indira Gandhi (10:29):** tree-lined road exterior, misty garden path with red flower border, Parliament hall interior with portrait screens. Exterior + interior place-building; no close mechanism cutaway in sampled frames.
+- **L5 PM Safety (4:59):** black limousine on black studio background, explosion burst on the limo, gallery wall with US/India flags and framed car photos. Product-showcase framing: single hero object on black, then contrast wall.
+- **L6 Coronavirus (12:43):** (ad at 15s) textured lungs with trachea cutaway, cartoon cowboy holding a syringe. Biomedical cutaway + cartoon mascot for the narrative beat.
+- **L7 Mahatma Gandhi (15:36):** courtyard walk with 3D figures (Gandhi in white), indoor meeting with Gandhi signing a notebook, police-station Tughlaq Road exterior at night with a jeep, two men holding an open newspaper. Residential/civic micro-scenes; documents (notebook, newspaper) used as props.
+- **L8 Sidhu Moosewala (9:31):** dark top-down road map with a glowing green route and orange arrow (night-map route), top-down road scene with a black SUV and figures around it, two men shaking hands with a party-hand logo and a Punjab-polls newspaper overlay. Map-route diagram becomes a narrative scene.
+- **L9 Gulshan Kumar (11:30):** white temple 3D model with Om symbol between buildings, wall portrait labelled "DAWOOD IBRAHIM", night street scene with a man in white/yellow scarf running past a maroon car. Single-figure chase beats; wall-text labels for people.
+- **L10 Smoking Kills (11:13):** studio credit card "BRAINRIG LET'S VISUALIZE", scattered cigarettes on a grey surface, close-up of a lit cigarette at lips with smoke. Object-scatter + macro smoke, consistent with a product-damage explainer.
+
+### Key 3D math/geometry patterns across the ten longs
+
+1. **Isolated-studio component explosion (L1, L5):** a single hero object on a plain background, exploded or isolated so parts can be named one at a time. Transferable whenever the viewer must learn part names.
+2. **Diorama/architecture models (L2, L4, L9):** compounds, halls, temples and stations built as small white/grey 3D dioramas the camera moves through. Place-geometry as story, not backdrop.
+3. **Top-down route/state diagrams (L8):** a dark map with a glowing route line and arrow turns an abstract distance into something the eye can follow. The same idea at Short length is the map-number graphic; here it is a full scene.
+4. **Biomedical cutaway + mascot (L6, and L3's interior):** textured organ cutaway with trachea, then a cartoon character to carry the narration between cuts. The cutaway teaches; the mascot narrates.
+5. **Office/interior staging with focal crowds (L3, L7):** interior sets with many simple figures and a few coloured focal ones, plus paper props (newspaper, notebook, posters, wall portraits). Characters are mannequin-grade; staging and documents do the explanatory work.
+6. **Wall/gallery contrast (L5, L8):** US/India flag wall with framed car photos; newspaper headline overlay as a full-frame graphic. Comparison by juxtaposition instead of narration alone.
+7. **Caption and identity discipline:** Hindi captions at the bottom throughout, "ProfessorOfHow" top-left, small check/watermark bottom-right — the same lockstep as the Shorts, at long-form length.
+
+Honest limits of this long-form pass: sampling is scrub-based, not a full linear rewatch, so shot-level timing and edit pacing are not claimed the way the Shorts audit claims them; L1 has no Hindi captions to check; one L6 sample hit an ad; no audio loudness/silence numbers were taken for the longs (only transcript presence via VTT files). The numbers that can be quoted for pacing from this pass are the durations and view-order above, not a measured words-per-minute: auto-caption fragment counts for L2–L10 are inflated ~2–3x by cue overlap and are therefore not reported as speech rates.

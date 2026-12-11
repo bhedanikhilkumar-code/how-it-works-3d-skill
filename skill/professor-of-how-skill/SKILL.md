@@ -72,7 +72,20 @@ From the repeated-viewing audit of Professor Of How's ten most-watched Shorts (s
 - **Middle 60% is mechanism:** after a title card and a question, hold the mechanism (layer reveal, cutaway, transparent body, particle network, splitting cell) for the majority of the runtime; do not recycle hook imagery in the middle.
 - **Scale-context hard cuts:** jump between room → map → organ → cell with hard cuts rather than continuous zooms, and label each scale context so the jump never implies literal size.
 - **Illustration-masquerading risk:** big numbers, maps, and readouts look authoritative while remaining illustrations. Label them as illustrative and keep the source ledger beside them.
-- **Audio is not audited:** do not copy narration cadence, music beds, or SFX timing from any video until you have actually listened to it; treat audio claims as unverified by default.
+- **Audio (measured 11 Dec 2026, Shorts only):** narration runs fast and even — about 220–265 Hindi caption-words per minute across the ten Shorts (mean ~243 WPM); integrated loudness varies from -21.2 to -13.1 LUFS so normalising to about -16 LUFS with true-peak under -1 would be closer to the channel median than the extremes are; silencedetect finds no true silences at -35 dB and 3-second levels span only 2–3 dB per video (a continuous speech-dominant bed). Music/SFX presence remains **uncertain**: the filters used cannot separate a music bed from speech, so do not claim either. Never copy SFX timing from any video without actually listening to it.
+
+### Long-form variant (audited 11 Dec 2026, ten most-viewed non-Shorts)
+
+The same channel's long-form videos use the Shorts grammar at longer length; see `research/creator-patterns.md` for the dated evidence and honest method limits (scrub-sampled, not full linear rewatch; one video has no Hindi captions; no long-form loudness numbers were taken). For a runtime of roughly 5–34 minutes:
+
+- **Keep the Shorts beats, stretch the mechanism share:** title/identity card → question → mechanism → place/map context → payoff. At long length the "place/map context" beat becomes a built diorama (compound, hall, temple, police station) the camera moves through, not a single graphic.
+- **One hero object per scene:** isolate the object on a plain background and explode or label its parts (grenade, limousine) instead of showing a busy environment first.
+- **Route diagrams are scenes:** a top-down dark map with a glowing route line and arrow works as a full narrative beat for distances and journeys.
+- **Cutaway teaches, mascot narrates:** a textured organ/plot cutaway carries the mechanism; a simple cartoon figure carries the narration between cuts. Do not make the cutaway do both jobs.
+- **Focal-crowd staging:** many simple figures with a few coloured focal ones, plus paper props (newspaper, notebook, wall portraits, headline overlays), is how interiors explain who did what to whom without photoreal characters.
+- **Contrast by juxtaposition:** comparison walls (flags + framed photos) and full-frame headline graphics do the comparing; narration should not repeat what the wall already shows.
+- **Do not borrow pacing numbers for longs:** no verified speech-rate or loudness figures exist for the long-form set (caption-fragment counts are inflated by cue overlap). Use the Shorts audio numbers above only for Shorts-length pieces; measure your own long-form mix instead.
+- **Ad-labelling:** the sampled long video with a sponsored segment shows that ads can sit inside long-form runs — label or cut around any inserted sponsorship so it is never mistaken for channel content.
 
 ## 6. Write a storyboard that can be built
 

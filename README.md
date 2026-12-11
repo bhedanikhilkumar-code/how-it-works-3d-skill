@@ -89,7 +89,7 @@ See [`examples/`](examples/). The server uses local stdio, opens no network port
 
 ## Research note
 
-The initial review is dated 10 December 2026, and a full repeated-viewing motion/audio audit of all ten Shorts was added 11 December 2026. It records tracker views as a dated snapshot, reads transcripts for the ten matched channel Shorts, and documents the limits of what could be observed per video. It does not claim that any one style choice caused popularity. See [`research/creator-patterns.md`](research/creator-patterns.md).
+The initial review is dated 10 December 2026; a full repeated-viewing motion/audio audit of all ten Shorts was added 11 December 2026, and later the same day the two declared gaps were closed (Rank 6 duration and Shorts audio verification) plus a companion audit of the ten most-viewed long-form (non-Shorts) videos on the channel was added. It records tracker views as a dated snapshot, reads transcripts for the ten matched channel Shorts, and documents the limits of what could be observed per video. It does not claim that any one style choice caused popularity. See [`research/creator-patterns.md`](research/creator-patterns.md).
 
 ## Contributing
 
