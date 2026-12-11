@@ -20,7 +20,7 @@ The MCP server does not fetch sources, fact-check claims, or call an image-gener
 
 ## Install the skill
 
-Download `professor-of-how-skill-v1.3.0.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/professor-of-how-skill/releases/latest). Unzip it and place the `professor-of-how-skill` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
+Download `professor-of-how-skill-v1.4.0.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/professor-of-how-skill/releases/latest). Unzip it and place the `professor-of-how-skill` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
 
 For a local clone:
 
@@ -88,7 +88,7 @@ Tools:
 
 See [`examples/`](examples/). The server uses local stdio, opens no network port, and needs no API key.
 
-## Render a video (v1.3.0 production pipeline)
+## Render a video (v1.4.0 production pipeline)
 
 ```bash
 python3 scripts/render_3d.py examples/microwave-scene.json video-only.mp4
@@ -105,7 +105,10 @@ Do not use ffmpeg `zoompan`/Ken Burns for mechanism scenes — QA mean frame-dif
 
 > Make a 30-second portrait explainer answering “How does a fish extract oxygen from water?” First check reliable biology sources. Give me the claim ledger, then a five-beat storyboard with narration, labels, camera/action notes, and sources per factual beat. Keep the gill mechanism accurate, identify simplifications, and do not imitate a specific creator.
 
-## v1.3.0 match audit
+## v1.4.0 Blender honest limit (read first)
+
+Blender was tried on a 2-CPU / 3.8 GB RAM box (12 Dec 2026): 720x1280 Cycles took 53–64 s/frame with grain because this build has no denoiser, so a 26 s Short would take 11–14 h and still not look photoreal. POH-style photoreal needs a GPU machine (RTX 3060 12GB or better, 128–256 samples + denoiser). The CPU renderer in this repo therefore ships as a glossy 3D illustration, never as a sem-to-sem POH copy — see the measured stills and exact GPU recipe in `SKILL.md`.
+
 
 The shipped v1.2.0 microwave demo was scored **3.4/10 average** against Professor Of How’s Bulletproof Jacket Short and was **not sem-to-sem**. v1.3.0 upgrades the CPU render look and adds a 7-point pre-delivery match checklist; the renderer still cannot create photoreal fabric textures or cast-film lighting without Blender/GPU. See the full frame-sampled comparison, scores and honest limits in [`research/creator-patterns.md`](research/creator-patterns.md).
 

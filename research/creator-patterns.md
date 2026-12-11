@@ -262,3 +262,9 @@ check, so "sem-to-sem" is only ever claimed when measured.
   (parameter b) need Blender/GPU; the CPU renderer is a glossy flat style,
   not photoreal. Voice is TTS, music bed is unlicensed/uncertain — state
   both in every delivery note.
+
+## Blender attempt — measured CPU limit (12 Dec 2026)
+
+User verdict on the v1.3.0 demo: “0.00001% bhi nhi lag raha, frame by frame dekho.”
+Frame-by-frame re-check agreed: the Bulletproof Jacket Short shows photoreal fabric weave, hex ceramic plates, subsurface-scattered layers that deform under bullet impact, true depth of field and film-lit orange gradient studio. The v1.3.0 CPU demo shows flat glossy cartoon spheres and a gradient — real motion, but 0% photoreal. User said “Blender photoreal try karo”, so Blender was tried on this box: Blender 3.4.1 installed, two 720x1280 Cycles stills rendered (steel/glass/plastic principals, 3 area lights, emissive wave tubes, 48–64 samples, denoisers off — this apt build has no OIDN). Times: 64 s/frame (64 samples) and 53 s/frame (48 samples). Both stills are grainy, gray, with the cavity top wall blocking the camera and molecules unreadable — an honest frame check scores them ~2/10 on parameter (b), not POH. A 26 s Short needs 780 frames ≈ 11–14 h here with no denoiser and still would not reach POH (no sculpted models, no PBR textures, no film rig, no fabric sim, 3.8 GB RAM). Therefore the CPU skill keeps the glossy-illustration renderer as the deliverable path, and this repo now documents the exact GPU machine + render settings required for genuine POH photoreal (see SKILL.md). Do not claim sem-to-sem on any CPU-only output.
+

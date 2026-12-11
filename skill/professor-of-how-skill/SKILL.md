@@ -1,6 +1,6 @@
 ---
 name: professor-of-how-skill
-description: Plans, animates and renders accurate, engaging short 3D motion explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, true per-frame 3D mechanism motion (turntable rotation, particle flow, camera orbit), source-grounded claims, hands-on geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos. v1.3.0: POH visual spec + glossy/callout/caption renderer match audit; v1.2.0: motion timeline MCP tools + CPU renderer scripts/render_3d.py + TTS scripts/tts.py + QA gate scripts/qa_video.py.
+description: Plans, animates and renders accurate, engaging short 3D motion explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, true per-frame 3D mechanism motion (turntable rotation, particle flow, camera orbit), source-grounded claims, hands-on geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos. v1.4.0: Blender CPU measured benchmark (53-64s/frame, still not photoreal) + GPU recipe with exact hardware; v1.3.0: POH visual spec + glossy/callout/caption renderer match audit; v1.2.0: motion timeline MCP tools + CPU renderer scripts/render_3d.py + TTS scripts/tts.py + QA gate scripts/qa_video.py.
 ---
 
 # Professor Of How Skill
@@ -162,13 +162,13 @@ honestly in the delivery note — never claim "sem-to-sem" on an unverified
 parameter. Full audit evidence: `research/creator-patterns.md`
 ("Match audit v1.2 vs POH").
 
-**GPU/Blender recipe (for photoreal output):** Blender ≥ 3.6 headless,
-Eevee at 1080×1920, 30 fps, cycles off (CPU Eevee), principled materials
-with noise-bump for fabric/metal texture, HDRI-free 3-point lighting
-(key warm, fill cool, rim white), camera keyframes for dolly/orbit,
-text objects for callouts (extrude 0, white emission on dark box planes),
-ffmpeg H.264 export. Then port the same storyboard, callouts and captions
-back into the CPU scene for a fast preview before the GPU render.
+**Blender — measured on a 2-CPU, 3.8 GB RAM box (12 Dec 2026, `blender 3.4.1`):**
+Two 720x1280 Cycles stills of the microwave scene (principled steel/glass/plastic, 3-point area lights, dark world, emissive wave tubes) took
+**64 s/frame at 64 samples** and **53 s/frame at 48 samples** (denoisers off — the `blender` apt build has no OpenImageDenoiser on this box, so grain is unavoidable).
+At that rate a 26 s / 30 fps Short = 780 frames ≈ **11–14 hours** on this box, before any re-render, and both stills still read as grainy student tests with flat gray metal and a top wall occluding the camera — nowhere near POH photoreal. Do NOT promise a photoreal Blender clip from a 2-CPU/no-GPU box; deliver the CPU illustration (renderer above) and state the limit.
+
+**GPU/Blender recipe — the only path to POH photoreal (exact hardware, honest):**
+Needs a GPU machine: NVIDIA RTX 3060 12GB (or better), 16 GB RAM, 10 GB free disk, Blender ≥ 3.6, Cycles with OptiX/CUDA, 128–256 samples + OpenImageDenoiser, 1080x1920, 30 fps. Build the same storyboard/cutaway/callouts as the CPU scene; use sculpted high-poly models (not primitives), PBR textures (fabric weave, brushed metal), 3-point film rig (warm key / cool fill / white rim) + soft contact shadows, camera keyframes (slow dolly 10–15%, orbit, hard cuts on scale change), DOF sparingly, volumetric glow for energy fields. Export PNG sequence → ffmpeg H.264, then mux TTS narration and run the QA gate + 7-parameter match check. Fabric/hair/cloth sims need baked simulations and hours even on GPU — budget render time before promising delivery. If no GPU is available, say so in the delivery note; the CPU render stays a “glossy illustration”, never “sem-to-sem”. Template scene scripts are in `scripts/blender_microwave_example.py` (CPU/Cycles stills, port to GPU settings).
 
 ## 7. Write a storyboard that can be built
 

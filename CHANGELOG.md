@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — 2026-12-12
+
+- **Blender photoreal attempt — honest measured limit.** User said the v1.3.0 demo is “0.00001%” like POH and asked to try Blender. Blender 3.4.1 was installed on a 2-CPU / 3.8 GB RAM, no-GPU box and two 720x1280 Cycles stills were rendered: 53–64 s/frame, grainy (no OpenImageDenoiser in this build), top wall occluding the camera, ~2/10 on materials — not photoreal. A 26 s / 30 fps Short would be 780 frames ≈ 11–14 h here and still not POH. Repo improved, not removed: CPU glossy-illustration renderer stays the deliverable, and the skill now documents the exact GPU machine + Cycles settings (RTX 3060 12GB+, 128–256 samples + denoiser) required for genuine POH photoreal. See “Blender attempt — measured CPU limit” in `research/creator-patterns.md`. Tests 16/16 pass. Zip/release: `professor-of-how-skill-v1.4.0.zip`.
+
 ## 1.3.0 — 2026-12-12
 
 - **Match audit against a real POH Short.** v1.2.0's microwave demo was compared frame-by-frame with Professor Of How's Bulletproof Jacket Short (scores in `research/creator-patterns.md`, "Match audit v1.2 vs POH"). Verdict: **not sem-to-sem** — real motion and camera behaviour were close, but materials, labels, captions, cuts and background were far. The repo was improved, not removed.
