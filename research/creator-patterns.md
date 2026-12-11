@@ -187,3 +187,78 @@ Method, stated honestly: full linear rewatching of ~2.5 hours was not done (disk
 7. **Caption and identity discipline:** Hindi captions at the bottom throughout, "ProfessorOfHow" top-left, small check/watermark bottom-right — the same lockstep as the Shorts, at long-form length.
 
 Honest limits of this long-form pass: sampling is scrub-based, not a full linear rewatch, so shot-level timing and edit pacing are not claimed the way the Shorts audit claims them; L1 has no Hindi captions to check; one L6 sample hit an ad; no audio loudness/silence numbers were taken for the longs (only transcript presence via VTT files). The numbers that can be quoted for pacing from this pass are the durations and view-order above, not a measured words-per-minute: auto-caption fragment counts for L2–L10 are inflated ~2–3x by cue overlap and are therefore not reported as speech rates.
+
+## Match audit v1.2 vs POH (12 Dec 2026)
+
+Frame-by-frame comparison of the skill's v1.2.0 demo
+(`microwave-v1.2.0-final.mp4`, 720x1280, 24s, real per-frame motion) against
+Professor Of How's "How Bulletproof Jacket Works? (3D Animation)" Short
+(https://www.youtube.com/shorts/M9XhqdwSAGI, 59.1s). Both videos were initially
+frame-sampled at 1 frame/2s, then densely re-sampled at 0.5s intervals (119
+POH frames and 48 v1.2 demo frames) and contact-sheeted. The upgraded v1.3.0
+demo was also sampled every 0.5s (52 frames) for visual QA.
+What follows describes **what the videos show**; it does not validate any
+science claim in either video, and no scripts, branding, characters or
+signature edits were copied.
+
+### What POH shows (bulletproof jacket, sampled frames)
+
+- Photoreal glossy 3D: a vest built from textured layered panels — dark
+  ceramic hex-pattern plate over orange, blue and olive layers — with
+  fabric-weave and hex textures, soft shadows and specular highlights.
+- Cinematic background: black at the top melting into a warm orange-red
+  gradient glow behind the object (no grid, no flat colour).
+- Large uppercase part labels with leader lines and boxed callouts
+  (e.g. layer names stacked along the vest edge).
+- Hard cuts between scale contexts (whole vest → layer stack → cross-section);
+  slow orbit/dolly around the hero object within a beat.
+- Title card "(3D Animation) How Bullet Proof Jacket Works?" at the open and
+  a Subscribe end card; no burned-in narration captions visible in the
+  sampled frames — the labels carry the information instead.
+- Our v1.2.0 demo (same sampling): flat 2D vector circles/blobs (orange
+  magnetron disc, blue H2O discs, red heat blob), tiny labels ("magnetron",
+  "cavity", "H2O"), small white bottom captions ("No fire. Still boiling in
+  60 seconds?", "Magnetron -> waveguide -> cavity", "2.45 billion flips /
+  second", "Lag -> heat inside food", "No magic. Just spinning water."),
+  dark navy flat background. Motion itself is real (per-frame turntable,
+  particle flow, camera orbit) — the slideshow failure of v1.1.0 is fixed.
+
+### Score table (0-10, honest)
+
+| # | Parameter | POH reference shows | Our v1.2.0 demo | Score |
+|---|---|---|---|---|
+| (a) | Hook / first frame | Layered vest exploding apart on a cinematic glow; instantly legible hero object | Orange disc + tiny labels; hook only in small caption text | 3 |
+| (b) | 3D model quality / materials / light | Textured, glossy, shadowed photoreal panels | Flat vector primitives, no textures or cast shadows | 2 |
+| (c) | Camera motion | Slow orbit/dolly around the hero object | Real per-frame orbit + dolly (v1.2 pipeline) | 6 |
+| (d) | Labels / callouts / math overlays | Big uppercase labels, leader lines, boxed callouts | Tiny labels stuck to objects | 2 |
+| (e) | Captions / typography | Label-driven; word-synced narration captions | Small bottom captions, no highlight | 3 |
+| (f) | Pacing / cuts / transitions | Hard cuts every few seconds between scale contexts | One continuous shot; no cuts | 4 |
+| (g) | Colour / contrast / background | Dark cinematic gradient + warm orange glow, glossy highlights | Flat dark navy | 4 |
+
+**Verdict: NOT sem-to-sem.** Motion is real and camera behaviour is close,
+but model materials, labels, captions, cuts and background are far from the
+POH look. Average ≈ 3.4/10. The repo is **improved, not removed**: v1.3.0
+closes the closable gaps on CPU (see below) and writes the rest into the
+skill as an explicit GPU/Blender recipe with an honest pre-delivery match
+check, so "sem-to-sem" is only ever claimed when measured.
+
+### What v1.3.0 changed (closing the gaps)
+
+- `scripts/render_3d.py` now renders a cinematic gradient background with a
+  warm orange glow, layered glossy-sphere shading with specular highlights,
+  depth-shaded box faces, cutaway boxes (nearest face → edges only), large
+  uppercase callout boxes with leader lines + yellow anchor dots, and bold
+  captions with a yellow key word. Animated sine-wave objects replace static
+  paths.
+- `examples/microwave-scene.json` rebuilt at 1080x1920, 30 fps, 26 s with
+  callouts, a magnetron→waveguide→cavity wave chain, flipping H2O dipoles
+  with rotating arrows, a growing heat glow and staggered heat particles.
+- `skill/professor-of-how-skill/SKILL.md` gains the "POH visual spec"
+  section: exact palette (`#05050A` top, `#220E0A` bottom, `#E45A17` glow,
+  `#FFD23F` highlight), callout/caption templates, camera rules, the
+  7-parameter match check, and the Blender/Eevee recipe for photoreal
+  renders on a GPU machine.
+- Honest remaining gap: photoreal textures, cast shadows and film lighting
+  (parameter b) need Blender/GPU; the CPU renderer is a glossy flat style,
+  not photoreal. Voice is TTS, music bed is unlicensed/uncertain — state
+  both in every delivery note.

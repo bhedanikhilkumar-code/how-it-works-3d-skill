@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — 2026-12-12
+
+- **Match audit against a real POH Short.** v1.2.0's microwave demo was compared frame-by-frame with Professor Of How's Bulletproof Jacket Short (scores in `research/creator-patterns.md`, "Match audit v1.2 vs POH"). Verdict: **not sem-to-sem** — real motion and camera behaviour were close, but materials, labels, captions, cuts and background were far. The repo was improved, not removed.
+- **Renderer visual upgrade (`scripts/render_3d.py`)**: cinematic dark gradient background with warm orange glow (no grid), layered glossy-sphere shading + specular highlights, depth-shaded box faces, cutaway boxes (nearest face → edges-only), large uppercase callout boxes with leader lines and yellow anchor dots, bold captions with a yellow key word, and animated sine-wave objects (phase advances per frame).
+- **Scene rebuilt** (`examples/microwave-scene.json`): 1080x1920, 30 fps, 26 s, magnetron→waveguide→cavity wave chain, flipping H2O dipoles with rotating arrows, growing heat glow, staggered heat particles, per-beat callouts and highlighted captions.
+- **Skill (`skill/professor-of-how-skill/SKILL.md`)**: new "POH visual spec" section — exact palette, callout/caption templates, camera rules, cutaway trigger rules, the 7-parameter pre-delivery match check, and a Blender/Eevee recipe for photoreal GPU renders (the CPU renderer stays glossy-flat; photoreal remains an honestly stated gap).
+- Second demo rendered with the new spec (microwave heating, 1080x1920/30fps/26s, -16.9 LUFS). Renderer regressions cover the gradient, yellow caption highlight and animated wave. Tests 16/16 pass. Zip/release: `professor-of-how-skill-v1.3.0.zip`.
+
 ## 1.2.0 — 2026-12-12
 
 - **True 3D motion pipeline (the slideshow fix).** v1.1.0 planned well but rendered as still-image Ken Burns. v1.2.0 adds frame-accurate motion at every layer: new MCP tools `make_motion_timeline` + `make_frame_manifest` (keyframe interpolation with easing, per-frame object/camera transforms, projected screen coordinates) and a self-contained CPU renderer `scripts/render_3d.py` (Pillow only, no GPU/Blender download) that draws 3D primitives per frame with painter's shading, camera orbit and particle flow — then pipes frames straight to H.264. Ken Burns/zoompan on stills is now banned for mechanism beats in the skill text; QA fails near-static renders.

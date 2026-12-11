@@ -1,6 +1,6 @@
 ---
 name: professor-of-how-skill
-description: Plans, animates and renders accurate, engaging short 3D motion explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, true per-frame 3D mechanism motion (turntable rotation, particle flow, camera orbit), source-grounded claims, hands-on geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos. v1.2.0: motion timeline MCP tools + CPU renderer scripts/render_3d.py + TTS scripts/tts.py + QA gate scripts/qa_video.py.
+description: Plans, animates and renders accurate, engaging short 3D motion explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, true per-frame 3D mechanism motion (turntable rotation, particle flow, camera orbit), source-grounded claims, hands-on geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos. v1.3.0: POH visual spec + glossy/callout/caption renderer match audit; v1.2.0: motion timeline MCP tools + CPU renderer scripts/render_3d.py + TTS scripts/tts.py + QA gate scripts/qa_video.py.
 ---
 
 # Professor Of How Skill
@@ -110,6 +110,65 @@ v1.1.0's test render was a still-image Ken Burns slideshow (no molecule rotation
   python3 scripts/qa_video.py microwave-final.mp4 --out qa_report.md
   ```
   QA exits 0 only if mean frame-difference ≥ 1.0 (real motion) and no black frames. Check the report + at least 4 extracted frames before delivery: objects visibly displaced, labels point at the right part, no grid collage in the hook frame, scale/not-to-scale labelled, captions synced to narration.
+
+### POH visual spec — the look that scored (v1.3.0, from frame-by-frame match)
+
+The v1.2 demo proved real motion; the match audit against Professor Of How's
+Bulletproof Jacket Short (195M-class, frame-sampled) showed the remaining look
+gap was **typography, labels, background and materials** — not motion. These
+specs close the closable part of that gap on a CPU box; photoreal textures and
+film lighting need a GPU/Blender render (recipe below) and are stated as such,
+never faked.
+
+- **Background:** dark cinematic gradient, top near-black `#05050A`, bottom
+  warm dark `#220E0A`, with a soft orange radial glow low-centre
+  (`#E45A17`, ~40% strength). No grid, no flat navy. Scene key:
+  `background_gradient` in `examples/microwave-scene.json`.
+- **Materials:** glossy look via layered radial shading (dark rim → bright
+  upper-left body), a soft specular patch and a white hot spot on every
+  sphere/disk. Boxes shade by face depth (nearest face brightest) with dark
+  edges. Flat matte circles are a QA fail.
+- **Cutaway trigger:** when the mechanism lives *inside* a container (oven,
+  jacket layers, body organ), use `cutaway: true` — the nearest box face
+  drops to edges-only so the interior parts stay visible. Exterior-only
+  beats keep the box solid.
+- **Labels/callouts (POH template):** uppercase bold white text in a dark
+  rounded box (`#0A0A10` fill, white 2px outline), a thin white leader line
+  to the part, and a yellow anchor dot (`#FFD23F`) on the part. Font ≈ W/34
+  (≈32px at 1080 wide). One callout per beat segment; never more than two on
+  screen at once. Scene key: `callouts` with `start`/`end` windows.
+- **Captions (POH template):** bold white words, font ≈ W/17 (≈64px at 1080),
+  centred on a dark plate near the bottom, with the single key word coloured
+  yellow (`#FFD23F`). Caption length ≤ 2 lines; key word must be the word the
+  visual is showing at that moment. Scene key: `captions` with `highlight`.
+- **Camera rules:** slow dolly/orbit only — push in to a part, orbit
+  ~15–25° around the hero object, pull back for the payoff. Continuous
+  motion within a beat; hard cuts between scale contexts (room → cell). No
+  Ken Burns, no jitter, no slideshow stills.
+- **Colour key:** energy = orange/yellow, water/molecules = blue, heat =
+  red-orange, metal = steel blue-grey, accent yellow reserved for the
+  caption key word and callout anchor dots. Keep the key consistent across
+  the whole video.
+- **Animated fields/waves:** electromagnetic or flow fields are animated
+  sine lines (object type `wave`, phase advances with time), never static
+  dashed paths. Dipoles/fields use `line` arrows that rotate with the body.
+
+**Match check (run before delivery, 7 parameters, score 0–10 each):**
+(a) hook/first frame, (b) model quality/materials/light, (c) camera motion,
+(d) labels/callouts/math overlays, (e) captions/typography, (f) pacing/cuts/
+transitions, (g) colour/contrast/background. Target ≥ 7 on (a),(c),(d),(e),
+(f),(g); (b) ≥ 7 only with a GPU/Blender render. If (b) < 7, state the gap
+honestly in the delivery note — never claim "sem-to-sem" on an unverified
+parameter. Full audit evidence: `research/creator-patterns.md`
+("Match audit v1.2 vs POH").
+
+**GPU/Blender recipe (for photoreal output):** Blender ≥ 3.6 headless,
+Eevee at 1080×1920, 30 fps, cycles off (CPU Eevee), principled materials
+with noise-bump for fabric/metal texture, HDRI-free 3-point lighting
+(key warm, fill cool, rim white), camera keyframes for dolly/orbit,
+text objects for callouts (extrude 0, white emission on dark box planes),
+ffmpeg H.264 export. Then port the same storyboard, callouts and captions
+back into the CPU scene for a fast preview before the GPU render.
 
 ## 7. Write a storyboard that can be built
 

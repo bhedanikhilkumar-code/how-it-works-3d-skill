@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frame-accurate 3D explainer renderer (v1.2.0).
+"""Frame-accurate 3D explainer renderer (v1.3.0, POH-style look).
 
 Renders per-frame 3D object transforms (NOT Ken Burns / zoompan on stills) using
 only the standard library + Pillow. Meant for CPU-only machines: no GPU, no
@@ -7,21 +7,43 @@ Blender, no three.js download. Objects are true 3D primitives projected with
 the same right-handed Y-up perspective maths as the MCP tools
 (transform_3d_points / project_3d_points).
 
+v1.3.0 visual upgrade (from the v1.2-vs-POH match audit):
+- Cinematic background: dark vertical gradient + warm orange glow (like the
+  POH bulletproof-jacket reference), no grid.
+- Glossy spheres: layered radial shading + specular highlight + rim light.
+- Boxes: painter-sorted faces shaded by depth, dark edges; "cutaway" boxes
+  drop the nearest face so the interior is visible.
+- Callouts: large uppercase labels in dark rounded boxes with leader lines
+  and anchor dots (scene["callouts"]), active in a time window.
+- Captions: big bold white words on a dark plate, key word in yellow
+  (scene caption "highlight"), POH caption template.
+- Animated EM waves: object type "wave" (sine polyline, phase advances with t).
+- Dipole arrows: object type "line" draws a thick line with arrowhead.
+
 Scene JSON format (see examples/microwave-scene.json):
 {
   "title": "...",
-  "width": 720, "height": 1280, "fps": 30, "duration_seconds": 24,
-  "background": [8, 12, 24],
+  "width": 1080, "height": 1920, "fps": 30, "duration_seconds": 26,
+  "background": [8, 12, 24],                      # fallback flat colour
+  "background_gradient": {"top": [6, 6, 12], "bottom": [26, 12, 10],
+                          "glow": [228, 90, 23], "glow_strength": 110},
   "camera": {"vertical_fov_degrees": 50, "aspect_ratio": 0.5625},
   "objects": [
-    {"id": "oven", "type": "box", "size": [3.4, 2.8, 2.8], "color": [60,70,100], "label": "cavity"}
+    {"id": "oven", "type": "box", "size": [3.4,2.8,2.8], "color": [52,64,98],
+     "cutaway": true}
   ],
   "keyframes": [
-    {"time_seconds": 0, "objects": [{"id": "oven", "position": [0,0,0], "rotation_degrees": [0,25,0], "scale": [1,1,1]}],
-     "camera": {"position": [0, 1.2, 7], "target": [0, 0, 0]}},
-    {"time_seconds": 24, "objects": [...], "camera": {...}}
+    {"time_seconds": 0,
+     "objects": [{"id": "oven", "position": [0,0,0], "rotation_degrees": [0,25,0],
+                  "scale": [1,1,1]}],
+     "camera": {"position": [0, 1.2, 7], "target": [0, 0, 0]}}
   ],
-  "captions": [{"start": 0, "end": 4, "text": "..."}]
+  "callouts": [
+    {"object": "oven", "text": "CAVITY", "side": "left",
+     "start": 0, "end": 9.5, "offset": [0, 2.2, 0]}
+  ],
+  "captions": [{"start": 0, "end": 4.5, "text": "No fire. Still boiling?",
+                "highlight": "boiling"}]
 }
 
 Output: MP4 video-only (H.264). Mux narration with ffmpeg -i video.mp4 -i audio.wav.
@@ -245,19 +267,173 @@ def _project_world(pts, cam_pos, cam_tgt, fov, aspect, W, H):
     return out
 
 
-def _render_frame(scene, frame_obj_map, camera, W, H, t, caption_text):
-    bg = scene.get("background", [8, 12, 24])
-    img = Image.new("RGB", (W, H), tuple(bg))
+_bg_cache: dict = {}
+
+
+def _graded_background(scene, W, H):
+    """Cinematic dark gradient + warm glow (POH-style). Cached per (W,H)."""
+    key = (W, H, json.dumps(scene.get("background_gradient", {}), sort_keys=True),
+           json.dumps(scene.get("background", [])))
+    if key in _bg_cache:
+        return _bg_cache[key]
+    grad = scene.get("background_gradient")
+    base = scene.get("background", [8, 12, 24])
+    img = Image.new("RGB", (W, H))
+    draw = ImageDraw.Draw(img)
+    if grad:
+        top = tuple(grad.get("top", base))
+        bottom = tuple(grad.get("bottom", base))
+        glow = tuple(grad.get("glow", (228, 90, 23)))
+        strength = float(grad.get("glow_strength", 100))
+        # vertical gradient
+        for y in range(H):
+            f = y / max(1, H - 1)
+            c = tuple(int(top[i] + (bottom[i] - top[i]) * f) for i in range(3))
+            draw.line([(0, y), (W, y)], fill=c)
+        # radial warm glow low-center
+        gx, gy = W * 0.5, H * 0.72
+        max_r = W * 1.1
+        steps = 24
+        for i in range(steps, 0, -1):
+            r = max_r * i / steps
+            f = strength * (1.0 - i / steps)
+            c = tuple(max(bottom[j], min(255, int(bottom[j] + (glow[j] - bottom[j]) * f / 255.0))) for j in range(3))
+            draw.ellipse([gx - r, gy - r * 0.8, gx + r, gy + r * 0.8], fill=c)
+    else:
+        draw.rectangle([0, 0, W, H], fill=tuple(base))
+    _bg_cache[key] = img
+    return img
+
+
+def _draw_glossy_sphere(draw, cx, cy, r, color):
+    """Layered radial shading + specular highlight: reads as a glossy 3D ball."""
+    r = max(3.0, float(r))
+    # dark rim
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=_shade(color, 0.55))
+    # body gradient: concentric ellipses from dark (bottom-right) to light
+    layers = 8
+    for i in range(layers, 0, -1):
+        f = i / layers
+        # sphere luminance: brightest toward upper-left
+        shade = 0.62 + 0.55 * (1.0 - f)
+        rr = r * f
+        offx, offy = -r * 0.14 * (1 - f), -r * 0.14 * (1 - f)
+        draw.ellipse([cx + offx - rr, cy + offy - rr, cx + offx + rr, cy + offy + rr],
+                     fill=_shade(color, min(1.9, shade)))
+    # specular highlight (soft) + hot spot
+    hr = r * 0.30
+    hx, hy = cx - r * 0.32, cy - r * 0.34
+    draw.ellipse([hx - hr, hy - hr * 0.7, hx + hr, hy + hr * 0.5], fill=_shade(color, 2.0))
+    sr = r * 0.14
+    draw.ellipse([hx - sr, hy - sr, hx + sr, hy + sr], fill=(255, 255, 255))
+
+
+def _pixel_radius(_spec_r_world, tr, draw_offset_axis, camera, fov, aspect, W, H, cx, cy):
+    off = transform_points([draw_offset_axis], translation=tr["position"],
+                           rotation_degrees=tr["rotation_degrees"], scale=tr["scale"])[0]
+    op = _project_world([off], camera["position"], camera["target"], fov, aspect, W, H)[0]
+    return max(4.0, abs(op[0] - cx)) if op else 12.0
+
+
+def _draw_caption(draw, cap, W, H):
+    """POH caption template: bold white words, key word yellow, dark plate."""
+    text = cap.get("text", "").strip()
+    if not text:
+        return
+    highlight = (cap.get("highlight") or "").strip().lower()
+    font = _font(max(28, W // 17), bold=True)  # ~64px at 1080 wide
+    # wrap by pixel width
+    max_w = W * 0.92
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        test = (cur + " " + w).strip()
+        if draw.textlength(test, font=font) > max_w and cur:
+            lines.append(cur); cur = w
+        else:
+            cur = test
+    if cur:
+        lines.append(cur)
+    lines = lines[:3]
+    lh = font.size + 14
+    block_h = lh * len(lines) + 28
+    base_y = H - block_h - int(H * 0.035)
+    plate = [W * 0.04, base_y, W * 0.96, base_y + block_h]
+    try:
+        draw.rounded_rectangle(plate, radius=18, fill=(5, 5, 8))
+    except Exception:
+        draw.rectangle(plate, fill=(5, 5, 8))
+    y = base_y + 14
+    for ln in lines:
+        lw = draw.textlength(ln, font=font)
+        x = (W - lw) / 2
+        if highlight and highlight in ln.lower():
+            # find highlighted word span
+            low = ln.lower()
+            pos = low.find(highlight)
+            before = ln[:pos]
+            word = ln[pos:pos + len(highlight)]
+            after = ln[pos + len(highlight):]
+            bx = x
+            if before:
+                draw.text((bx, y), before, fill=(255, 255, 255), font=font, anchor="lt")
+                bx += draw.textlength(before, font=font)
+            draw.text((bx, y), word, fill=(255, 210, 63), font=font, anchor="lt")
+            bx += draw.textlength(word, font=font)
+            if after:
+                draw.text((bx, y), after, fill=(255, 255, 255), font=font, anchor="lt")
+        else:
+            draw.text((x, y), ln, fill=(255, 255, 255), font=font, anchor="lt")
+        y += lh
+
+
+def _draw_callout(draw, callout, anchor_px, W, H):
+    """Large uppercase label box + leader line + anchor dot (POH template)."""
+    text = str(callout.get("text", "")).upper()
+    if not text or anchor_px is None:
+        return
+    ax, ay = anchor_px
+    font = _font(max(24, W // 34), bold=True)  # ~32px at 1080
+    tw = draw.textlength(text, font=font)
+    pad_x, pad_y = 20, 12
+    box_w, box_h = tw + pad_x * 2, font.size + pad_y * 2
+    side = str(callout.get("side", "left")).lower()
+    margin = W * 0.05
+    if side == "right":
+        bx = W - margin - box_w
+    elif side == "top":
+        bx = (W - box_w) / 2
+    else:
+        bx = margin
+    # vertical: keep near anchor height, clamped
+    by = min(max(ay - box_h / 2, H * 0.05), H * 0.62)
+    if side == "top":
+        by = H * 0.06
+    edge_x = bx + box_w if side == "left" else bx
+    edge_y = by + box_h / 2
+    # leader line + dot
+    draw.line([(edge_x, edge_y), (ax, ay)], fill=(255, 255, 255), width=max(2, W // 300))
+    dr = max(5, W // 150)
+    draw.ellipse([ax - dr, ay - dr, ax + dr, ay + dr], fill=(255, 210, 63), outline=(255, 255, 255))
+    try:
+        draw.rounded_rectangle([bx, by, bx + box_w, by + box_h], radius=12, fill=(10, 10, 16))
+        draw.rounded_rectangle([bx, by, bx + box_w, by + box_h], radius=12, outline=(255, 255, 255), width=2)
+    except Exception:
+        draw.rectangle([bx, by, bx + box_w, by + box_h], fill=(10, 10, 16), outline=(255, 255, 255))
+    draw.text((bx + box_w / 2, by + box_h / 2), text, fill=(255, 255, 255),
+              font=font, anchor="mm")
+
+
+def _render_frame(scene, frame_obj_map, camera, W, H, t, caption):
+    img = _graded_background(scene, W, H).copy()
     draw = ImageDraw.Draw(img, "RGB")
     fov = float(scene.get("camera", {}).get("vertical_fov_degrees", 50))
     aspect = W / float(H)
-    # stable bg grid
-    grid_color = _shade(bg, 1.25)
-    for gy in range(0, H, max(32, H // 20)):
-        draw.line([(0, gy), (W, gy)], fill=grid_color, width=1)
+    edge = (38, 40, 52)
 
     # sort drawable objects back-to-front by projected depth (painter)
     drawables = []
+    anchors = {}
     for spec in scene["objects"]:
         oid = spec["id"]
         tr = frame_obj_map.get(oid)
@@ -266,18 +442,17 @@ def _render_frame(scene, frame_obj_map, camera, W, H, t, caption_text):
         size = spec.get("size", [1, 1, 1])
         color = tuple(spec.get("color", [200, 200, 200]))
         otype = spec.get("type", "sphere")
-        # local geometry points
         if otype == "box":
             local = _box_corners(size)
-        elif otype in ("sphere", "point", "cylinder", "disk"):
-            local = [{"x": 0, "y": 0, "z": 0, "id": oid}]
+        elif otype == "wave":
+            local = [{"x": -size[0] / 2, "y": 0, "z": 0, "id": oid + "_a"},
+                     {"x": size[0] / 2, "y": 0, "z": 0, "id": oid + "_b"}]
         elif otype == "line":
-            # line endpoints along local X
-            local = [{"x": -size[0] / 2, "y": 0, "z": 0, "id": oid + "_a"}, {"x": size[0] / 2, "y": 0, "z": 0, "id": oid + "_b"}]
+            local = [{"x": -size[0] / 2, "y": 0, "z": 0, "id": oid + "_a"},
+                     {"x": size[0] / 2, "y": 0, "z": 0, "id": oid + "_b"}]
         else:
             local = [{"x": 0, "y": 0, "z": 0, "id": oid}]
         world = list(transform_points(local, translation=tr["position"], rotation_degrees=tr["rotation_degrees"], scale=tr["scale"]))
-        # depth sort key: centre depth
         centre = transform_points([{"x": 0, "y": 0, "z": 0}], translation=tr["position"], rotation_degrees=tr["rotation_degrees"], scale=tr["scale"])[0]
         cp = project_points([centre], camera_position=tuple(camera["position"]), camera_target=tuple(camera["target"]), vertical_fov_degrees=fov, aspect_ratio=aspect)
         depth = cp[0].get("depth", 999) if cp else 999
@@ -285,79 +460,94 @@ def _render_frame(scene, frame_obj_map, camera, W, H, t, caption_text):
 
     drawables.sort(key=lambda d: d[0])
     for _, spec, tr, world, color in drawables:
+        oid = spec["id"]
         otype = spec.get("type", "sphere")
-        # project world pts
+        size = spec.get("size", [1, 1, 1])
         proj = _project_world(world, camera["position"], camera["target"], fov, aspect, W, H)
         if otype == "box":
-            # draw faces back-to-front (approx: draw all, outline)
-            for face in _FACES:
+            # painter-sort faces by centroid depth; shade closer = brighter
+            faces = []
+            for fi, face in enumerate(_FACES):
                 poly = [proj[i] for i in face]
                 if any(p is None for p in poly):
                     continue
-                pts2 = [(p[0], p[1]) for p in poly]
-                # fake facing: alternate shade by face index
-                idx = _FACES.index(face)
-                shade = 0.55 + 0.45 * (idx % 4) / 3.0
-                draw.polygon(pts2, fill=_shade(color, shade), outline=(255, 255, 255))
-            cx, cy, _ = proj[0] if proj[0] else (W / 2, H / 2, 0)
-            # label at centre-ish (average)
+                cx = sum(p[0] for p in poly) / 4
+                cy = sum(p[1] for p in poly) / 4
+                cz = sum(p[2] for p in poly) / 4
+                faces.append((cz, fi, [(p[0], p[1]) for p in poly], (cx, cy)))
+            faces.sort(key=lambda f: -f[0])  # far first
+            cutaway = bool(spec.get("cutaway"))
+            nearest = min(faces, key=lambda f: f[0])[0] if faces else None
+            for cz, fi, pts2, (cx, cy) in faces:
+                if cutaway and nearest is not None and cz == nearest:
+                    # front face: edges only, interior visible (cutaway)
+                    draw.polygon(pts2, outline=_shade(color, 1.4), width=max(2, W // 400))
+                else:
+                    # depth-based shading: nearest brightest
+                    span = (max(f[0] for f in faces) - min(f[0] for f in faces)) or 1.0
+                    closeness = (max(f[0] for f in faces) - cz) / span
+                    shade = 0.55 + 0.65 * closeness
+                    draw.polygon(pts2, fill=_shade(color, shade), outline=edge)
             xs = [p[0] for p in proj if p]; ys = [p[1] for p in proj if p]
             if xs and ys:
-                lx, ly = sum(xs) / len(xs), sum(ys) / len(ys)
-                label = spec.get("label", spec["id"])
-                f = _font(max(12, W // 40))
-                draw.text((lx, ly), label, fill=(255, 255, 255), font=f, anchor="mm", stroke_width=2, stroke_fill=(0, 0, 0))
+                anchors[oid] = (sum(xs) / len(xs), sum(ys) / len(ys))
+        elif otype == "wave":
+            if len(proj) >= 2 and proj[0] is not None and proj[1] is not None:
+                (x0, y0, _), (x1, y1, _) = proj[0], proj[1]
+                amp = float(size[1]) * 22 * (W / 1080.0)
+                wlen = float(size[0]) * 2.2  # waves per unit
+                phase = t * 6.0
+                n = 42
+                px, py = [], []
+                for i in range(n + 1):
+                    f = i / n
+                    xx = x0 + (x1 - x0) * f
+                    yy = y0 + (y1 - y0) * f
+                    # perpendicular offset
+                    dx, dy = x1 - x0, y1 - y0
+                    L = math.hypot(dx, dy) or 1.0
+                    nx, ny = -dy / L, dx / L
+                    s = math.sin(f * math.pi * 2 * wlen + phase) * amp * math.sin(math.pi * f)
+                    px.append(xx + nx * s); py.append(yy + ny * s)
+                draw.line(list(zip(px, py)), fill=color, width=max(3, W // 240))
+                anchors[oid] = ((x0 + x1) / 2, (y0 + y1) / 2)
         elif otype == "line":
             if len(proj) >= 2 and proj[0] is not None and proj[1] is not None:
-                draw.line([(proj[0][0], proj[0][1]), (proj[1][0], proj[1][1])], fill=color, width=max(3, W // 180))
-                # arrow head
+                draw.line([(proj[0][0], proj[0][1]), (proj[1][0], proj[1][1])], fill=color, width=max(4, W // 160))
                 _arrow(draw, proj[0], proj[1], color, W)
+                anchors[oid] = ((proj[0][0] + proj[1][0]) / 2, (proj[0][1] + proj[1][1]) / 2)
         elif otype == "disk":
             if proj and proj[0] is not None:
                 cx, cy, _ = proj[0]
-                r_world = spec.get("size", [1, 1, 1])[0] * tr["scale"][0]
-                # crude pixel radius: world->pixel via projection of centre + offset
+                r_world = size[0] * tr["scale"][0]
                 off = transform_points([{"x": r_world, "y": 0, "z": 0}], translation=tr["position"], rotation_degrees=tr["rotation_degrees"], scale=tr["scale"])[0]
                 op = _project_world([off], camera["position"], camera["target"], fov, aspect, W, H)[0]
-                r_px = abs(op[0] - cx) if op else 20
-                draw.ellipse([cx - r_px, cy - r_px, cx + r_px, cy + r_px], fill=color, outline=(255, 255, 255))
-        else:  # sphere / point / cylinder rendered as shaded disk
+                r_px = max(4.0, abs(op[0] - cx)) if op else 12.0
+                # squash by Y rotation so a spinning turntable reads as a disk
+                squash = abs(math.cos(math.radians(tr["rotation_degrees"][1]))) * 0.75 + 0.25
+                _draw_glossy_sphere(draw, cx, cy, r_px, color)
+                # flatten highlight to suggest a flat disk top
+                draw.ellipse([cx - r_px * squash, cy - r_px * squash, cx + r_px * squash, cy + r_px * squash],
+                             outline=_shade(color, 1.8))
+                anchors[oid] = (cx, cy)
+        else:  # sphere / point / cylinder -> glossy ball
             if proj and proj[0] is not None:
                 cx, cy, _ = proj[0]
-                r_world = spec.get("size", [0.4, 0.4, 0.4])[0] * tr["scale"][0]
-                off = transform_points([{"x": r_world, "y": 0, "z": 0}], translation=tr["position"], rotation_degrees=tr["rotation_degrees"], scale=tr["scale"])[0]
-                op = _project_world([off], camera["position"], camera["target"], fov, aspect, W, H)[0]
-                r_px = max(4, abs(op[0] - cx) if op else 12)
-                draw.ellipse([cx - r_px, cy - r_px, cx + r_px, cy + r_px], fill=color, outline=(255, 255, 255))
-                # highlight
-                hr = r_px * 0.45
-                draw.ellipse([cx - hr, cy - hr * 1.4, cx + hr * 0.2, cy - hr * 0.2], fill=_shade(color, 1.6))
-                label = spec.get("label")
-                if label:
-                    f = _font(max(11, W // 48))
-                    draw.text((cx, cy - r_px - 14), label, fill=(255, 255, 255), font=f, anchor="mb", stroke_width=2, stroke_fill=(0, 0, 0))
+                r_world = size[0] * tr["scale"][0]
+                r_px = _pixel_radius(r_world, tr, {"x": r_world, "y": 0, "z": 0}, camera, fov, aspect, W, H, cx, cy)
+                _draw_glossy_sphere(draw, cx, cy, r_px, color)
+                anchors[oid] = (cx, cy)
 
-    # caption bar
-    if caption_text:
-        font = _font(max(16, W // 28), bold=True)
-        # wrap
-        words = caption_text.split()
-        lines, cur = [], ""
-        for w in words:
-            test = (cur + " " + w).strip()
-            # approx width
-            if len(test) > 34 and cur:
-                lines.append(cur); cur = w
-            else:
-                cur = test
-        if cur:
-            lines.append(cur)
-        bar_h = max(90, H // 10)
-        draw.rectangle([0, H - bar_h, W, H], fill=(0, 0, 0))
-        y = H - bar_h + 10
-        for ln in lines[:3]:
-            draw.text((W / 2, y), ln, fill=(255, 255, 255), font=font, anchor="mt", stroke_width=2, stroke_fill=(0, 0, 0))
-            y += font.size + 6
+    # callouts (POH label template) — active by time window
+    for co in scene.get("callouts", []):
+        if not (float(co.get("start", 0)) <= t < float(co.get("end", 1e9))):
+            continue
+        oid = co.get("object")
+        if oid in anchors:
+            _draw_callout(draw, co, anchors[oid], W, H)
+
+    if caption:
+        _draw_caption(draw, caption, W, H)
     return img
 
 
@@ -367,7 +557,7 @@ def _arrow(draw, a, b, color, W):
     L = max(10, W // 45)
     for d in (2.6, -2.6):
         ex, ey = bx + L * math.cos(ang + d), by + L * math.sin(ang + d)
-        draw.line([(bx, by), (ex, ey)], fill=color, width=3)
+        draw.line([(bx, by), (ex, ey)], fill=color, width=max(3, W // 240))
 
 
 def _parse_srt(path: Path):
@@ -383,7 +573,6 @@ def _parse_srt(path: Path):
             continue
         start_s, end_s = [x.strip() for x in timing.split("-->")]
         def _to_sec(s):
-            # HH:MM:SS,mmm or MM:SS.mmm
             s = s.replace(",", ".")
             parts = s.split(":")
             if len(parts) == 3:
@@ -421,7 +610,6 @@ def main():
         captions = scene.get("captions", [])
 
     timeline = make_motion_timeline(dur, fps, scene["keyframes"], str(scene.get("default_easing", "ease_in_out")))
-    # ffmpeg video-only encode from PNG pipe
     cmd = [
         "ffmpeg", "-y", "-f", "image2pipe", "-framerate", str(fps), "-vcodec", "png", "-i", "-",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), "-an",
@@ -432,10 +620,10 @@ def main():
         for fr in timeline["frames"]:
             t = fr["time_seconds"]
             omap = {o["id"]: o for o in fr["objects"]}
-            cap = ""
+            cap = None
             for c in captions:
                 if c["start"] <= t < c["end"]:
-                    cap = c["text"]
+                    cap = c
                     break
             img = _render_frame(scene, omap, fr["camera"], W, H, t, cap)
             buf = io.BytesIO()
