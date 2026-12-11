@@ -7,17 +7,20 @@ This is an original toolkit, not a copy of Professor Of How or any channel. It b
 ## What’s included
 
 - `skill/professor-of-how-skill/SKILL.md` — portable instructions for an AI agent.
-- `mcp_server/` — optional local MCP tools for timed beat plans, 3D Euler transforms, and perspective projection.
+- `mcp_server/` — optional local MCP tools for timed beat plans, 3D Euler transforms, perspective projection, and **frame-accurate motion timelines** (`make_motion_timeline`, `make_frame_manifest`) — the v1.2.0 slideshow fix.
+- `scripts/render_3d.py` — CPU renderer (Pillow only) that draws true per-frame 3D motion and pipes frames to H.264. Ken Burns on stills banned for mechanism beats.
+- `scripts/tts.py` — narration (edge-tts incl. Hindi/Hinglish, piper fallback, -16 LUFS loudnorm).
+- `scripts/qa_video.py` — motion + quality QA gate (frame-difference, black frames, loudness). Slideshows fail.
 - `research/creator-patterns.md` — a dated, qualified repeated-viewing audit of ten high-view Professor Of How Shorts plus an external explainer reference.
 - `examples/` — sample inputs and outputs.
 - `scripts/install_skill.py` — installer for Claude Code and Google Antigravity.
 - `CONTRIBUTING.md` — setup, tests, and contribution guide.
 
-The MCP server does not fetch sources, fact-check claims, create a video, or call an image-generation API. Your agent uses media tools available to it. Claims must still be checked against reliable sources.
+The MCP server does not fetch sources, fact-check claims, or call an image-generation API. Animation maths + `scripts/render_3d.py` turn keyframes into real 3D motion video; `scripts/tts.py` + `scripts/qa_video.py` add narration and the QA gate. Claims must still be checked against reliable sources.
 
 ## Install the skill
 
-Download `professor-of-how-skill-v1.0.1.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/professor-of-how-skill/releases/latest). Unzip it and place the `professor-of-how-skill` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
+Download `professor-of-how-skill-v1.2.0.zip` from [GitHub Releases](https://github.com/bhedanikhilkumar-code/professor-of-how-skill/releases/latest). Unzip it and place the `professor-of-how-skill` folder in your agent’s skill directory, or attach `SKILL.md` as project instructions.
 
 For a local clone:
 
@@ -80,8 +83,21 @@ Tools:
 - `make_explainer_plan` allocates a requested runtime across five story beats. It formats supplied claims but does not verify them.
 - `transform_3d_points` applies scale, X-then-Y-then-Z Euler rotations, and translation.
 - `project_3d_points` projects world coordinates through a perspective camera into normalized screen coordinates.
+- `make_motion_timeline` (v1.2.0) interpolates object/camera keyframes into per-frame transforms with easing — turntable rotation, particle travel, camera orbit. This is what makes motion real instead of Ken Burns.
+- `make_frame_manifest` (v1.2.0) adds projected screen coordinates per frame.
 
 See [`examples/`](examples/). The server uses local stdio, opens no network port, and needs no API key.
+
+## Render a video (v1.2.0 production pipeline)
+
+```bash
+python3 scripts/render_3d.py examples/microwave-scene.json out.mp4
+uv run --with edge-tts scripts/tts.py --lang en-IN --in narration.txt --out narration.mp3
+ffmpeg -y -i out.mp4 -i narration.mp3 -c:v copy -c:a aac -filter:a apad=pad_dur=30 -t 24 microwave-final.mp4
+python3 scripts/qa_video.py microwave-final.mp4 --out qa_report.md
+```
+
+Do not use ffmpeg `zoompan`/Ken Burns for mechanism scenes — QA mean frame-difference will fail them. The full rule is in `skill/professor-of-how-skill/SKILL.md` §6.
 
 ## A good first prompt
 

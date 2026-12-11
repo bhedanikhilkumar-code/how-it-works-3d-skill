@@ -159,6 +159,197 @@ def project_3d_points(points: list[dict[str, Any]], camera_position: list[float]
     return json.dumps(project_points(points, camera_position, camera_target, vertical_fov_degrees, aspect_ratio, near_plane), ensure_ascii=False, indent=2)
 
 
+
+# ---- Motion timeline tools (v1.2.0: frame-accurate 3D motion, not slideshow) ----
+
+_EASINGS = ("linear", "ease_in_out", "ease_out", "smoothstep")
+
+
+def _ease(t: float, easing: str) -> float:
+    if easing == "linear":
+        return t
+    if easing == "smoothstep":
+        return t * t * (3.0 - 2.0 * t)
+    if easing == "ease_in_out":
+        return 0.5 - 0.5 * math.cos(math.pi * t)
+    # ease_out
+    return 1.0 - (1.0 - t) * (1.0 - t)
+
+
+def _lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+def _lerp_vec3(a, b, t):
+    return [_lerp(a[i], b[i], t) for i in range(3)]
+
+
+def _validate_transform(obj: dict, label: str) -> dict:
+    if not isinstance(obj, dict):
+        raise ValueError(f"{label} must be an object")
+    oid = obj.get("id")
+    if not isinstance(oid, str) or not oid.strip() or len(oid) > 60:
+        raise ValueError(f"{label}.id must be 1-60 characters")
+    pos = _vec3(obj.get("position", [0, 0, 0]), f"{label}.position")
+    rot = _vec3(obj.get("rotation_degrees", [0, 0, 0]), f"{label}.rotation_degrees")
+    scale = _vec3(obj.get("scale", [1, 1, 1]), f"{label}.scale")
+    visible = obj.get("visible", True)
+    if not isinstance(visible, bool):
+        raise ValueError(f"{label}.visible must be a boolean")
+    return {"id": oid.strip(), "position": list(pos), "rotation_degrees": list(rot), "scale": list(scale), "visible": visible}
+
+
+def make_motion_timeline(duration_seconds: float, fps: int, keyframes: list[dict[str, Any]], default_easing: str = "ease_in_out") -> dict[str, Any]:
+    """Interpolate keyframe object/camera transforms into per-frame transforms.
+
+    keyframes: 2-24 items {time_seconds, objects:[{id,position,rotation_degrees,scale,visible}], camera:{position,target}}
+    Object ids must be consistent between first and last keyframe (middle keyframes may omit objects to hold value).
+    Returns deterministic frame list usable by scripts/render_3d.py.
+    """
+    dur = _finite_number(duration_seconds, "duration_seconds")
+    if dur < 1 or dur > 180:
+        raise ValueError("duration_seconds must be between 1 and 180")
+    if isinstance(fps, bool) or not isinstance(fps, int) or not 12 <= fps <= 60:
+        raise ValueError("fps must be an integer from 12 to 60")
+    if default_easing not in _EASINGS:
+        raise ValueError(f"default_easing must be one of {_EASINGS}")
+    if not isinstance(keyframes, list) or not 2 <= len(keyframes) <= 24:
+        raise ValueError("keyframes must contain 2 to 24 entries")
+    total_frames = int(round(dur * fps))
+    if total_frames < 1 or total_frames > 5400:
+        raise ValueError("frame count must be between 1 and 5400")
+    # validate / normalize keyframes
+    norm = []
+    for i, kf in enumerate(keyframes):
+        if not isinstance(kf, dict):
+            raise ValueError(f"keyframes[{i}] must be an object")
+        t = _finite_number(kf.get("time_seconds"), f"keyframes[{i}].time_seconds")
+        if t < 0 or t > dur + 1e-9:
+            raise ValueError(f"keyframes[{i}].time_seconds must be within duration")
+        objs = kf.get("objects", [])
+        if not isinstance(objs, list) or len(objs) > 64:
+            raise ValueError(f"keyframes[{i}].objects must be a list of at most 64 objects")
+        objs_n = [_validate_transform(o, f"keyframes[{i}].objects[{j}]") for j, o in enumerate(objs)]
+        ids = [o["id"] for o in objs_n]
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"keyframes[{i}].objects has duplicate ids")
+        cam = kf.get("camera", {})
+        if not isinstance(cam, dict):
+            raise ValueError(f"keyframes[{i}].camera must be an object")
+        cam_b = cam.get("position", [0, 0, 5])
+        cam_t = cam.get("target", [0, 0, 0])
+        easing = kf.get("easing", default_easing)
+        if easing not in _EASINGS:
+            raise ValueError(f"keyframes[{i}].easing must be one of {_EASINGS}")
+        norm.append({"time_seconds": t, "objects": objs_n, "camera": {"position": list(_vec3(cam_b, f"keyframes[{i}].camera.position")), "target": list(_vec3(cam_t, f"keyframes[{i}].camera.target"))}, "easing": easing})
+    norm.sort(key=lambda k: k["time_seconds"])
+    # first and last must share object id sets
+    first_ids = {o["id"] for o in norm[0]["objects"]}
+    last_ids = {o["id"] for o in norm[-1]["objects"]}
+    if first_ids != last_ids:
+        raise ValueError("first and last keyframes must define the same object ids")
+    # reject duplicate times
+    for a, b in zip(norm, norm[1:]):
+        if abs(b["time_seconds"] - a["time_seconds"]) < 1e-9:
+            raise ValueError("keyframe times must be distinct")
+    frames = []
+    for fi in range(total_frames):
+        t = (fi / fps) if fps else 0.0
+        # find surrounding keyframes
+        if t <= norm[0]["time_seconds"]:
+            a = b = norm[0]; u = 0.0
+        elif t >= norm[-1]["time_seconds"]:
+            a = b = norm[-1]; u = 0.0
+        else:
+            a = b = None
+            for k in range(len(norm) - 1):
+                if norm[k]["time_seconds"] <= t <= norm[k + 1]["time_seconds"]:
+                    a, b = norm[k], norm[k + 1]
+                    seg = b["time_seconds"] - a["time_seconds"]
+                    u = (t - a["time_seconds"]) / seg if seg > 0 else 0.0
+                    u = _ease(min(1.0, max(0.0, u)), (a.get("easing", default_easing)))
+                    break
+        amap = {o["id"]: o for o in a["objects"]}
+        bmap = {o["id"]: o for o in b["objects"]}
+        objs_out = []
+        for oid in sorted(first_ids):
+            oa = amap.get(oid)
+            ob = bmap.get(oid, oa) if bmap else oa
+            # if middle keyframe omits, hold last known: search backwards
+            if oa is None:
+                # find most recent earlier keyframe with this id
+                for k in range(len(norm)):
+                    if t >= norm[k]["time_seconds"]:
+                        m = {o["id"]: o for o in norm[k]["objects"]}
+                        if oid in m:
+                            oa = m[oid]
+                if oa is None:
+                    oa = bmap[oid]
+            if ob is None:
+                ob = oa
+            if a is b:
+                objs_out.append(dict(oa))
+            else:
+                objs_out.append({
+                    "id": oid,
+                    "position": _lerp_vec3(oa["position"], ob["position"], u),
+                    "rotation_degrees": _lerp_vec3(oa["rotation_degrees"], ob["rotation_degrees"], u),
+                    "scale": _lerp_vec3(oa["scale"], ob["scale"], u),
+                    "visible": bool(ob["visible"]) if u >= 1.0 else bool(oa["visible"]),
+                })
+        cam_out = {
+            "position": _lerp_vec3(a["camera"]["position"], b["camera"]["position"], u),
+            "target": _lerp_vec3(a["camera"]["target"], b["camera"]["target"], u),
+        }
+        frames.append({"frame": fi, "time_seconds": round(t, 6), "objects": objs_out, "camera": cam_out})
+    return {
+        "duration_seconds": dur, "fps": fps, "frame_count": total_frames,
+        "default_easing": default_easing,
+        "frames": frames,
+        "motion_note": "Per-frame object transforms with easing. Use with scripts/render_3d.py for true 3D motion (turntable rotation, particle flow, camera orbit). Ken Burns/zoompan on stills is not motion and must not be used for mechanism beats.",
+    }
+
+
+def make_frame_manifest(scene: dict[str, Any], fps: int = 30) -> dict[str, Any]:
+    """Build a frame manifest: motion timeline + projected screen coords per frame.
+
+    scene: {duration_seconds, keyframes, camera:{vertical_fov_degrees, aspect_ratio}, width, height}
+    """
+    if not isinstance(scene, dict):
+        raise ValueError("scene must be an object")
+    dur = scene.get("duration_seconds")
+    kfs = scene.get("keyframes")
+    if dur is None or kfs is None:
+        raise ValueError("scene must contain duration_seconds and keyframes")
+    timeline = make_motion_timeline(float(dur), fps, kfs, str(scene.get("default_easing", "ease_in_out")))
+    cam_cfg = scene.get("camera", {}) if isinstance(scene.get("camera", {}), dict) else {}
+    fov = float(cam_cfg.get("vertical_fov_degrees", 50))
+    aspect = float(cam_cfg.get("aspect_ratio", 9/16))
+    manifest_frames = []
+    for fr in timeline["frames"]:
+        points = [{"id": o["id"], "x": o["position"][0], "y": o["position"][1], "z": o["position"][2]} for o in fr["objects"] if o.get("visible", True)]
+        projected = project_points(points, camera_position=tuple(fr["camera"]["position"]), camera_target=tuple(fr["camera"]["target"]), vertical_fov_degrees=fov, aspect_ratio=aspect)
+        manifest_frames.append({"frame": fr["frame"], "time_seconds": fr["time_seconds"], "objects": fr["objects"], "camera": fr["camera"], "screen": projected})
+    return {
+        "duration_seconds": timeline["duration_seconds"], "fps": fps,
+        "frame_count": timeline["frame_count"],
+        "convention": "Right-handed XYZ, Y-up. Screen x/y use top-left origin, y-down. World units arbitrary unless stated.",
+        "frames": manifest_frames,
+    }
+
+
+@mcp.tool()
+def make_motion_timeline_tool(duration_seconds: float, fps: int, keyframes: list[dict[str, Any]], default_easing: str = "ease_in_out") -> str:
+    """Create per-frame object/camera transforms by interpolating keyframes with easing."""
+    return json.dumps(make_motion_timeline(duration_seconds, fps, keyframes, default_easing), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def make_frame_manifest_tool(scene: dict[str, Any], fps: int = 30) -> str:
+    """Create a frame-accurate manifest: motion timeline + projected screen coordinates per frame."""
+    return json.dumps(make_frame_manifest(scene, fps), ensure_ascii=False, indent=2)
+
+
 def main() -> None:
     mcp.run()
 

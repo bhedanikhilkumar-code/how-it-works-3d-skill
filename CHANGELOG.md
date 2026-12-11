@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — 2026-12-12
+
+- **True 3D motion pipeline (the slideshow fix).** v1.1.0 planned well but rendered as still-image Ken Burns. v1.2.0 adds frame-accurate motion at every layer: new MCP tools `make_motion_timeline` + `make_frame_manifest` (keyframe interpolation with easing, per-frame object/camera transforms, projected screen coordinates) and a self-contained CPU renderer `scripts/render_3d.py` (Pillow only, no GPU/Blender download) that draws 3D primitives per frame with painter's shading, camera orbit and particle flow — then pipes frames straight to H.264. Ken Burns/zoompan on stills is now banned for mechanism beats in the skill text; QA fails near-static renders.
+- **TTS + loudness step.** `scripts/tts.py` (edge-tts neural voices incl. hi-IN/hinglish/gu-IN, piper offline fallback, loudnorm to -16 LUFS) replaces the v1.1.0 "no TTS guidance" gap that forced improvised piper + manual tempo hacks.
+- **QA gate.** `scripts/qa_video.py` (ffprobe, blackdetect, mean frame-difference motion check, loudness) must pass before delivery; old slideshow scores ~0 and fails.
+- **Demo rebuilt with real motion** (microwave heating: rotating magnetron, waveguide particle stream, oscillating H2O dipoles, rotating turntable/plate, pulsing heat glow) + example scene `examples/microwave-scene.json`.
+- Tests 10→13 (motion timeline interpolation, id/fps validation, manifest projection). Zip/release: `professor-of-how-skill-v1.2.0.zip`.
+
 ## 1.1.0 — 2026-12-11
 
 - Closed the two declared Shorts audit gaps: Rank 6 duration re-measured at 56s (yt-dlp metadata, YouTube page JSON, and audio-stream ffprobe in agreement) and full Shorts audio verification (speech rate 219.8–264.7 WPM, loudness -21.2 to -13.1 LUFS, no silences at -35 dB; music/SFX presence honestly marked uncertain with evidence).

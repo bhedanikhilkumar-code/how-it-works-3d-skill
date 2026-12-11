@@ -1,6 +1,6 @@
 ---
 name: professor-of-how-skill
-description: Plans accurate, engaging short 3D explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, visible 3D mechanism, source-grounded claims, hands-on geometry — with a clear question, visible mechanism, source-grounded claims, and usable geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos.
+description: Plans, animates and renders accurate, engaging short 3D motion explainers in the short-form pattern style studied from Professor Of How's popular Shorts — one teachable question, true per-frame 3D mechanism motion (turntable rotation, particle flow, camera orbit), source-grounded claims, hands-on geometry. Use for science, engineering, maths, technology, and everyday “how does it work?” videos. v1.2.0: motion timeline MCP tools + CPU renderer scripts/render_3d.py + TTS scripts/tts.py + QA gate scripts/qa_video.py.
 ---
 
 # Professor Of How Skill
@@ -38,7 +38,7 @@ Make a small mechanism map before choosing camera moves:
 
 Choose mathematics only when it explains something. Preserve supplied equations exactly, show variables and units, and state assumptions. For motion, define coordinates and camera direction; use consistent axis colours and label the axes. For vectors, distinguish direction from magnitude. For rotations, state the pivot and order. For perspective, ensure apparent size changes do not masquerade as physical growth. When a simplification changes what the viewer could conclude, label it.
 
-The optional MCP server can help with beat timing, Euler transforms, and camera projection. It does not check sources, validate scientific claims, render a movie, or replace judgement.
+The optional MCP server helps with beat timing, Euler transforms, camera projection, and — v1.2.0 — frame-accurate motion timelines (`make_motion_timeline`, `make_frame_manifest`). It still does not check sources or validate scientific claims. Rendering uses `scripts/render_3d.py` (CPU, Pillow only) with per-frame object transforms — see §6. Motion maths never replaces judgement.
 
 ## 4. Plan a compact story, not a montage
 
@@ -87,7 +87,31 @@ The same channel's long-form videos use the Shorts grammar at longer length; see
 - **Do not borrow pacing numbers for longs:** no verified speech-rate or loudness figures exist for the long-form set (caption-fragment counts are inflated by cue overlap). Use the Shorts audio numbers above only for Shorts-length pieces; measure your own long-form mix instead.
 - **Ad-labelling:** the sampled long video with a sponsored segment shows that ads can sit inside long-form runs — label or cut around any inserted sponsorship so it is never mistaken for channel content.
 
-## 6. Write a storyboard that can be built
+## 6. Produce real 3D motion — never a slideshow (v1.2.0, mandatory)
+
+v1.1.0's test render was a still-image Ken Burns slideshow (no molecule rotation, no turntable motion, no camera orbit). That is now a failed production, not a style choice. For every Short/Reel this skill builds:
+
+- **Per-frame object transforms are required.** Use MCP `make_motion_timeline` (keyframes with position/rotation/scale per object + camera, easing linear/ease_in_out/ease_out/smoothstep) or `make_frame_manifest` so every frame has computed transforms. Turntable/plate must actually rotate, particles must actually travel, dipoles/fields must actually oscillate, camera must follow a path when the story moves.
+- **Ken Burns/zoompan/xfade on stills is banned for model/mechanism/payoff beats.** It may appear only on a title/end card. Hard cuts between scale contexts (room → organ → cell) per the audited pattern; soft crossfades only inside one continuous scene.
+- **Render with `scripts/render_3d.py`** (CPU, Pillow only — no GPU/Blender download). Scene JSON per `examples/microwave-scene.json`:
+  ```bash
+  python3 scripts/render_3d.py examples/microwave-scene.json out_video_only.mp4
+  ```
+  This pipes PNG frames straight to ffmpeg H.264 (no disk blowup on small machines). Captions burned from scene `captions` or `--srt`.
+- **Narration with `scripts/tts.py`** (edge-tts primary, piper fallback, loudnorm -16 LUFS):
+  ```bash
+  uv run --with edge-tts scripts/tts.py --lang en-IN --in narration.txt --out narration.mp3
+  uv run --with edge-tts scripts/tts.py --lang hi-IN --in narration_hi.txt --out narration_hi.mp3
+  ```
+  Never ship silent video after two TTS failures — fix the chain and retry; do not claim success without audio. Keep qualifications in narration or visible sized text, never only in tiny captions (e.g. caption "Lag → heat", narration carries "friction" analogy).
+- **Mux + QA (both required):**
+  ```bash
+  ffmpeg -y -i out_video_only.mp4 -i narration.mp3 -c:v copy -c:a aac -filter:a apad=pad_dur=30 -t 24 microwave-final.mp4
+  python3 scripts/qa_video.py microwave-final.mp4 --out qa_report.md
+  ```
+  QA exits 0 only if mean frame-difference ≥ 1.0 (real motion) and no black frames. Check the report + at least 4 extracted frames before delivery: objects visibly displaced, labels point at the right part, no grid collage in the hook frame, scale/not-to-scale labelled, captions synced to narration.
+
+## 7. Write a storyboard that can be built
 
 For every beat, specify: time range, narration, on-screen text, camera/view, 3D action, claim IDs, and the visual test that would reveal an error. Name source-ledger IDs next to factual beats. Keep on-screen copy short; put fuller qualifications in narration or captions, not unreadable fine print.
 
@@ -100,7 +124,7 @@ Review:
 - Is uncertainty, idealisation, time compression, or a not-to-scale element visible?
 - Does the final beat answer the opening question without overstating what sources show?
 
-## 7. Learn from audience patterns without copying anyone
+## 8. Learn from audience patterns without copying anyone
 
 Popular explainers commonly make a question legible early, keep one mechanism in focus, use concrete visual change, and deliver a clear payoff. These are hypotheses to test—not a secret formula or proof of why a particular video became popular. Compare retention and comprehension with your own audience when available. Do not inflate views, engagement, or watch time. Never promise a viral result.
 
@@ -113,4 +137,5 @@ Before handing off a script, storyboard, scene plan, or rendered clip, include:
 - the chosen mathematical/physical model, assumptions, units, and coordinate convention where relevant;
 - the timed storyboard with claim IDs and buildable camera/animation notes;
 - a factual, visual, accessibility, and ethical review;
-- a clear label for simulated, simplified, hypothetical, or not-to-scale imagery.
+- a clear label for simulated, simplified, hypothetical, or not-to-scale imagery;
+- the motion QA report (`scripts/qa_video.py` PASS: mean frame-difference shows real object/camera/particle motion, not stills) and narration loudness (-16 LUFS).

@@ -20,7 +20,7 @@ uv run pytest -q
 uv run python -m compileall -q explainer3d_mcp tests
 ```
 
-The test suite should remain offline and deterministic. Add tests for invalid inputs, coordinate conventions, numeric edge cases, and exact timing totals when changing MCP tools.
+The test suite should remain offline and deterministic (13 tests at v1.2.0). Add tests for invalid inputs, coordinate conventions, numeric edge cases, and exact timing totals when changing MCP tools. New motion tools: test midpoint interpolation, id consistency, fps/frame-count caps, easing. Render changes: smoke-render 1s at 180x320 and verify duration with ffprobe before merging.
 
 ## Code and documentation
 
